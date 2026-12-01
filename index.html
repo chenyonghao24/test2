@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>保險法規 114.07 題庫刷題系統（自動記憶＋錯題本）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-light: #f0fdfa;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .title-group .sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .c-primary { color: var(--primary); }
+    .c-success { color: var(--success); }
+    .c-danger { color: var(--danger); }
+    .c-warn { color: var(--warn); }
+
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488, #16a34a);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .controls-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab-btn:hover { background: #f0fdfa; border-color: #99f6e4; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .tab-btn.wrong-tab.active {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+    .tab-btn.star-tab.active {
+      background: var(--warn);
+      border-color: var(--warn);
+    }
+    .badge {
+      background: rgba(0,0,0,0.12);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+    .tab-btn:not(.active) .badge {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .filter-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-dark {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .btn-dark:hover { background: #334155; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+    .btn-danger-outline:hover { background: var(--danger-bg); }
+
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .q-num-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .q-ch-badge {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .q-wrong-tag {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+    .q-done-tag {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+    .star-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .star-btn.starred {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .q-stem {
+      font-size: 1.06rem;
+      font-weight: 600;
+      white-space: pre-line;
+      margin-bottom: 18px;
+      color: #0f172a;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .opt-btn:disabled { cursor: default; }
+    .opt-key {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+    .opt-btn.correct .opt-key {
+      background: var(--success);
+      color: #fff;
+    }
+    .opt-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+    .opt-btn.wrong .opt-key {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .exp-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      display: none;
+    }
+    .exp-box.show { display: block; }
+    .exp-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .kbd-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    kbd {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.72rem;
+      font-family: monospace;
+    }
+
+    .grid-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 6px;
+    }
+    .grid-cell {
+      height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      color: #475569;
+    }
+    .grid-cell:hover { border-color: var(--primary); }
+    .grid-cell.current {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .grid-cell.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .grid-cell.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .grid-cell.is-starred::after {
+      content: "★";
+      position: absolute;
+      top: -4px;
+      right: 1px;
+      font-size: 0.65rem;
+      color: var(--warn);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .empty-state h3 { color: var(--text); margin-bottom: 6px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wrong-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .kbd-hint { display: none; }
+      .quiz-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-group">
+      <h1>保險法規 114.07 題庫刷題系統</h1>
+      <div class="sub">
+        <span class="save-dot"></span>
+        <span id="saveStatusText">自動記憶已開啟（進度與錯題自動儲存於瀏覽器）</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-dark" onclick="openWrongModal()">📋 錯題清單 (<span id="hdrWrongCount">0</span>)</button>
+      <button class="btn btn-dark" onclick="openBackupModal()">💾 記憶備份 / 跨裝置同步</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">已作答題數</div>
+      <div class="stat-value c-primary"><span id="statDone">0</span> <span style="font-size:0.9rem;color:#94a3b8">/ <span id="statTotal">212</span></span></div>
+      <div class="stat-sub">剩餘 <span id="statRemain">212</span> 題未寫</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">累計答對 / 正確率</div>
+      <div class="stat-value c-success"><span id="statCorrect">0</span> <span style="font-size:0.9rem" id="statAcc">(0%)</span></div>
+      <div class="stat-sub">依最近一次作答計算</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">錯題本待複習</div>
+      <div class="stat-value c-danger" id="statWrong">0</div>
+      <div class="stat-sub">答錯自動收錄</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">星號標記重點</div>
+      <div class="stat-value c-warn" id="statStar">0</div>
+      <div class="stat-sub">可手動收藏難題</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>總複習完成度</span>
+      <span id="progressPct">0% (0 / 212)</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="controls-card">
+    <div class="mode-tabs">
+      <button class="tab-btn active" data-mode="seq" onclick="setMode('seq')">順序刷題</button>
+      <button class="tab-btn" data-mode="unanswered" onclick="setMode('unanswered')">只刷未寫題 <span class="badge" id="badgeUnans">212</span></button>
+      <button class="tab-btn" data-mode="random" onclick="setMode('random')">隨機打亂</button>
+      <button class="tab-btn wrong-tab" data-mode="wrong" onclick="setMode('wrong')">錯題本重刷 <span class="badge" id="badgeWrong">0</span></button>
+      <button class="tab-btn star-tab" data-mode="star" onclick="setMode('star')">星號重點 <span class="badge" id="badgeStar">0</span></button>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-left">
+        <label for="chSelect" style="font-size:0.84rem;font-weight:700;color:#475569;">章節篩選：</label>
+        <select id="chSelect" onchange="changeChapter()">
+          <option value="ALL">全部章節 (1～212題)</option>
+          <option value="1">第 1 章：契約關係人與基本原則 (1～18題)</option>
+          <option value="2">第 2 章：人身保險契約與示範條款 (19～80題)</option>
+          <option value="3">第 3 章：稅法與民法繼承規定 (81～125題)</option>
+          <option value="4">第 4 章：金消法、個資法與洗錢防制 (126～151題)</option>
+          <option value="5">第 5 章：保險業務員管理規則 (152～176題)</option>
+          <option value="附錄">附錄：保險法與各險種綜合規定 (177～212題)</option>
+        </select>
+
+        <label class="toggle-label" title="在「錯題本重刷」模式下，答對後自動從錯題本移出">
+          <input type="checkbox" id="autoRemoveWrong" checked onchange="saveSettings()" />
+          錯題重刷答對後自動移出錯題本
+        </label>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn" onclick="retryCurrentQuestion()">🔄 重寫本題</button>
+        <button class="btn btn-danger-outline" onclick="resetAllMemory()">🗑️ 清除全部記憶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-card" id="quizArea"></div>
+
+  <div class="grid-panel">
+    <div class="grid-header">
+      <strong style="font-size:0.92rem;">全卷 212 題題號總覽（點擊可直接跳題）</strong>
+      <div class="legend">
+        <span><i class="dot" style="background:#f8fafc;border:1px solid #cbd5e1"></i> 未作答</span>
+        <span><i class="dot" style="background:#f0fdf4;border:1px solid #86efac"></i> 答對</span>
+        <span><i class="dot" style="background:#fef2f2;border:1px solid #fca5a5"></i> 錯題本</span>
+        <span style="color:#d97706">★ 星號收藏</span>
+      </div>
+    </div>
+    <div class="q-grid" id="qGrid"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="wrongModal" onclick="if(event.target===this) closeWrongModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 錯題本總整理（共 <span id="modalWrongCount">0</span> 題）</h3>
+      <button class="btn" onclick="closeWrongModal()">✕ 關閉</button>
+    </div>
+    <div class="modal-body" id="wrongModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" onclick="copyWrongText()">📄 複製錯題純文字</button>
+      <button class="btn" onclick="downloadWrongTxt()">⬇️ 下載錯題本 (.txt)</button>
+      <button class="btn btn-primary" onclick="closeWrongModal(); setMode('wrong');">🔥 立即重刷錯題</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeBackupModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>💾 記憶備份與跨裝置同步</h3>
+      <button class="btn" onclick="closeBackupModal()">✕ 關閉</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:10px;color:#475569;">
+        你的刷題進度、錯題紀錄與星號標記會自動儲存在目前裝置的瀏覽器（<code>localStorage</code>）中。若想把電腦的錯題紀錄同步到手機，可匯出記憶檔再匯入：
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="btn btn-primary" onclick="exportMemoryJson()">⬇️ 匯出記憶檔 (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          ⬆️ 匯入記憶檔 (.json)
+          <input type="file" accept=".json" style="display:none" onchange="importMemoryJson(event)" />
+        </label>
+      </div>
+      <div id="backupInfo" style="font-size:0.82rem;color:#64748b;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid var(--border);"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeBackupModal()">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = [{"id": 1, "ch": "1", "ans": 4, "q": "要保人訂立契約須，", "opts": ["具有行為能力", "不須具有行為能力", "限制行為能力於限制原因消滅後自己承認", "僅選項第1、3為是。"], "exp": "訂立契約須有行為能力；限制行為能力人未得允許所訂契約，於限制原因消滅後自己承認即生效力。"}, {"id": 2, "ch": "1", "ans": 2, "q": "下列何者正確?", "opts": ["滿7歲之未成年人為無行為能力人,其所為意思表示及所受意思表示應得法定代理人允許", "法院因聲請權人申請其家屬有精神障礙至不能為意思表示者,得為監護宣告或輔助宣告", "未滿7歲之未成年人投保時,僅由法定代理人在法定代理人欄位親簽同意已足", "限制行為能力人為日常生活所必需之意思表示,仍應得法定代理人允許"], "exp": "精神障礙至不能為意思表示或受意思表示者，法院得依聲請為監護宣告；未滿7歲為無行為能力人，滿7歲為限制行為能力人。"}, {"id": 3, "ch": "1", "ans": 3, "q": "對於要保人的敘述何者錯誤?", "opts": ["要保人對被保險人需有保險利益", "要保人負有交付保險費之義務", "要保人訂立保險契約不得委由代理人代理", "要保人可以為自然人或法人"], "exp": "要保人訂立保險契約，得委由代理人代理（保險法第46條）。"}, {"id": 4, "ch": "1", "ans": 4, "q": "下列何者不是限制行為能力人訂立保險契約之生效方式?", "opts": ["該要保人於限制原因消滅後自己承認", "經其法定代理人事後承認", "經其法定代理人事前允許", "經被保險人同意。"], "exp": "限制行為能力人訂約須經法定代理人事前允許、事後承認，或限制原因消滅後自己承認，與被保險人同意無關。"}, {"id": 5, "ch": "1", "ans": 1, "q": "依保險法第45條規定，受益人有疑義時推定誰為受益人?", "opts": ["要保人", "被保險人之法定繼承人", "被保險人", "以上三者皆可。"], "exp": "依保險法第45條，要保人訂立保險契約未指定受益人，且於受益人有疑義時，推定要保人為自己之利益而訂立。"}, {"id": 6, "ch": "1", "ans": 2, "q": "有關要保人之敘述何者正確？\nA. 保險契約當事人\nB. 自然人\nC. 機關行號\nD. 對保險對象需具有保險利益", "opts": ["CD", "ABCD", "ABD", "BCD"], "exp": "要保人為保險契約當事人，可為自然人或法人（機關行號），負交付保費義務且對被保險人須具保險利益。"}, {"id": 7, "ch": "1", "ans": 2, "q": "人壽保險受益人之指定何者正確?\nA. 自然人外，得指定法人\nB. 得指定一人或數人\nC. 同時指定自然人及法人\nD. 訂立保險契約，得僅載明確定受益人之方法。", "opts": ["ABCD", "ABC", "BD", "ABD。"], "exp": "依保險法第110條，受益人得指定一人或數人（自然人或法人皆可），但訂約時須確定受益人，不得僅載明確定方法。"}, {"id": 8, "ch": "1", "ans": 3, "q": "受益人經指定後，", "opts": ["不得再變更受益人", "於保險事故發生前得變更受益人", "經被保險人同意於保險事故發生前得變更受益人", "於保險事故發生後仍得變更受益人。"], "exp": "依保險法第111條及示範條款，人壽保險受益人經指定後，要保人於保險事故發生前得變更之，但須經被保險人書面同意。"}, {"id": 9, "ch": "1", "ans": 3, "q": "何者非要保人可指定受益人領取之保險金?\nA. 失能保險金\nB. 醫療保險金\nC. 終身壽險保險金\nD. 年金保險金", "opts": ["BCD", "ACD", "ABD", "AB。"], "exp": "失能、醫療及生存年金保險金之受益人皆為被保險人本人，要保人不得指定他人為受益人。"}, {"id": 10, "ch": "1", "ans": 2, "q": "有關保險受益人規定何者正確?\nA. 因保險給付不同可區分為滿期、身故、失能或醫療、年金及紅利受益人\nB. 為人身保險契約關係人\nC. 保險事故發生時有權受領保險金，而失能保險金之受益人不以被保險人為限\nD. 與要保人、被保險人具有保險利益", "opts": ["ABD", "AB", "ABCD", "BCD。"], "exp": "受益人為保險契約關係人，依給付項目區分；失能及醫療險受益人僅限被保險人本人，且受益人不需對被保險人具保險利益。"}, {"id": 11, "ch": "1", "ans": 4, "q": "有關保險利益原則之敘述，何者為非?", "opts": ["又稱可保利益原則", "存在目的係避免賭博行為發生", "要保人對於為其管理財產之人具有保險利益", "債權人對債務人之保險利益沒有限制"], "exp": "依保險法第16條，債權人對債務人之保險利益，以「債權金額」為限，並非沒有限制。"}, {"id": 12, "ch": "1", "ans": 4, "q": "張三以自己為要保人，對下列何者生命或身體有保險利益：\nA. 借錢給張三的李四\nB. 張三本人\nC. 欠張三錢的王老五", "opts": ["A", "AC", "ABC", "BC。"], "exp": "依保險法第16條，要保人對「本人」及「債務人（欠張三錢的王老五）」有保險利益；對債權人（李四）則無。"}, {"id": 13, "ch": "1", "ans": 3, "q": "要保人對下列何者之生命或身體，無保險利益?", "opts": ["為本人管理財產或利益之人", "本人", "生活費或教育費所受之人", "債務人。"], "exp": "依保險法第16條，要保人對「生活費或教育費所仰給之人」有保險利益，對「所受之人」則無。"}, {"id": 14, "ch": "1", "ans": 3, "q": "有關主力近因原則之敘述,何者正確?\nA. 類似民法上的相當因果關係\nB. 常用於傷害保險與健康保險之理賠責任認定\nC. 導致被保險人死亡原因有2個以上,而每個原因間有因果關係,雖有中斷,其最先發生原因仍為主力近因\nD. 即指最直接或最接近被保險人死亡的原因", "opts": ["ABD", "ABCD", "AB", "BC"], "exp": "主力近因原則類似相當因果關係，常用於傷害險與健康險理賠認定；若因果關係中斷，則由中斷後之新原因判定。"}, {"id": 15, "ch": "1", "ans": 3, "q": "對於損害填補原則之敘述何者正確？\nA. 防止被保險人不當得利\nB. 須保險人有二張以上之保單才可能發生\nC. 僅適用於人身保險\nD. 僅適用財產保險", "opts": ["BD", "AD", "A", "ABC。"], "exp": "損害填補原則旨在防止被保險人不當得利，一張保單亦適用，且適用於財產保險及實支實付型健康保險。"}, {"id": 16, "ch": "1", "ans": 1, "q": "分攤原則其主要目的是", "opts": ["使被保險人不致不當得利", "確定保險人賠償責任", "使要保人不致不當得利", "以上皆非。"], "exp": "複保險分攤原則之主要目的，在於防止被保險人因重複投保而獲得超過實際損失之不當得利。"}, {"id": 17, "ch": "1", "ans": 3, "q": "A. 人壽保險\nB. 實支實付型的健康保險\nC. 年金保險\nD. 日額型的健康保險；以上何者適用分攤原則", "opts": ["BD", "ABCD", "B", "AB"], "exp": "實支實付型健康保險具有損害填補性質，適用分攤原則；人壽、年金及日額型健康險則不適用。"}, {"id": 18, "ch": "1", "ans": 3, "q": "下列有關保險代位原則之敘述何者正確：", "opts": ["人身保險與產物保險依法均得代位行使請求權", "指事故發生時，由保險人代位行使被保險人對第三人之請求權", "人壽保險不得代位行使請求權", "以上皆是。"], "exp": "依保險法第103條，人壽保險之保險人不得代位行使要保人或受益人因保險事故所生對於第三人之請求權。"}, {"id": 19, "ch": "2", "ans": 4, "q": "下列何者為保險契約構成部份：\nA. 附著之要保書\nB. 批註書\nC. 廣告文宣\nD. 保單條款。", "opts": ["ＡＣＤ", "ＡＤ", "ＡＢＣＤ", "ＡＢＤ。"], "exp": "保險契約由保險單、批註書及附著之要保書、聲明書等構成；廣告文宣僅屬要約引誘，非契約構成部分。"}, {"id": 20, "ch": "2", "ans": 3, "q": "保險費的繳納方法有A向保險公司所在地或指定地點交付\nB. 保險公司派員收取\nC. 約定以金融機構轉帳\nD. 保險業務員墊繳", "opts": ["BD", "BCD", "ABC", "AB"], "exp": "保險費繳納方式包含親赴公司/指定地點交付、公司派員收取及金融機構轉帳（業務員不得代墊保費）。"}, {"id": 21, "ch": "2", "ans": 3, "q": "月繳或季繳保險契約第二期以後分期保險費到期未交付，其寬限期間之起算日為?", "opts": ["保險費應繳日", "催告到達之翌日", "保險費應繳日之翌日", "催告到達之日。"], "exp": "依示範條款，月繳或季繳件第二期以後分期保費到期未交付，自「保險費應繳日之翌日」起30日為寬限期間（不需先催告）。"}, {"id": 22, "ch": "2", "ans": 2, "q": "關於寬限期間之敘述，選出錯誤之選項?\nA. 逾寬限期間仍未繳付保險費者，契約至寬限期間終了之翌日起終止效力\nB. 如在寬限期間發生保險事故，保險公司仍負給付責任\nC. 年繳或半年繳件，自保單所載之交付日期之翌日起30日為寬限期間\nD. 季繳或月繳件，自催告到達日期之翌日起30日為寬限期間", "opts": ["ABCD", "ACD", "BCD", "CD"], "exp": "逾寬限期間未繳費者，自寬限期間終了翌日起「停止效力」（非終止）；年繳/半年繳自催告到達翌日起算，月繳/季繳自應繳日翌日起算。"}, {"id": 23, "ch": "2", "ans": 4, "q": "依人壽保險單示範條款規定，約定以金融機構轉帳繳納保險費者，何種繳納保險費方法，應經催告程序以計算寬限期間?", "opts": ["月繳", "季繳", "年繳", "以上皆是。"], "exp": "約定以金融機構轉帳繳納保費者，無論年繳、半年繳、季繳或月繳，皆須經「催告」程序，自催告到達翌日起算30日寬限期。"}, {"id": 24, "ch": "2", "ans": 1, "q": "依據人壽保險單示範條款之規定，人壽保險契約約定有自動墊繳者，應以當時的何者自動墊繳其應繳的保險費及利息。", "opts": ["保單價值準備金", "投保金額", "保險金", "保單責任準備金"], "exp": "約定保險費自動墊繳者，應以當時之「保單價值準備金」扣除借款本息後之餘額自動墊繳應繳保費及利息。"}, {"id": 25, "ch": "2", "ans": 3, "q": "要保人行使契約撤銷權後，", "opts": ["契約自行使契撤權當日起無效", "保險人應計息退還保費", "契約自始無效", "保險人得扣除手續費。"], "exp": "要保人於保單送達翌日起10日內行使契約撤銷權，契約「自始無效」，保險人應無息退還所繳全部保費。"}, {"id": 26, "ch": "2", "ans": 3, "q": "有關自動墊繳保費之利息計算，下列何者正確?", "opts": ["按當時市場利率計算", "自應繳日翌日起算", "自寬限期間終了翌日起算", "自寬限期間終了當日起算。"], "exp": "自動墊繳保費之利息，自「寬限期間終了之翌日」起，按當時保單借款利率計算。"}, {"id": 27, "ch": "2", "ans": 1, "q": "要保人在保險契約有效期間內得申請減少保險金額，但不得低於最低承保金額，其減少部份視為", "opts": ["終止契約", "停效", "仍繼續有效", "解除契約。"], "exp": "要保人申請減少保險金額（減額），其減少部分視為「終止契約」。"}, {"id": 28, "ch": "2", "ans": 3, "q": "有關人壽保險單示範條款保險費自動墊繳之規定，何者為非?", "opts": ["自動墊繳經約定後仍可再變更", "每次墊繳保險費的本息，應由保險公司出具憑證交於要保人", "保單價值準備金不足墊繳一日之保險費時，自翌日起契約效力停止", "自動墊繳係以墊繳當時之保單價值準備金扣除借款本息後之餘額辦理。"], "exp": "保單價值準備金餘額不足墊繳「一日」之保險費且經催告到達後逾30日仍不交付時，自寬限期間終了翌日起停止效力（非立即翌日起停效）。"}, {"id": 29, "ch": "2", "ans": 4, "q": "申請復效，要保人可以在保險契約停止效力6個月內清償欠繳保險費扣除停效期間的_____後之餘額及保險契約約定之利息後，翌日上午零時起開始恢復其效力。", "opts": ["儲蓄保險費", "純保險費", "附加保險費", "危險保險費"], "exp": "停效後6個月內申請復效，清償欠繳保費扣除停效期間的「危險保險費」後之餘額及約定利息，翌日上午零時起恢復效力。"}, {"id": 30, "ch": "2", "ans": 4, "q": "要保人於保險契約停止效力之日起6個月後申請恢復效力時，下列敘述何者正確:\nA. 提出申請書\nB. 繳清欠繳的保險費扣除停效期間的危險保費\nC. 提供被保險人可保證明", "opts": ["AB", "AC", "BC", "ABC"], "exp": "停效超過6個月申請復效，須提出申請書、提供被保險人可保證明（健康聲明或體檢），並繳清欠繳保費扣除停效期間危險保費及利息。"}, {"id": 31, "ch": "2", "ans": 2, "q": "人壽保險保險事故發生前，要保人得變更受益人，但需經何人之書面承認者始生效力?", "opts": ["保險人", "被保險人", "受益人", "要保人。"], "exp": "依保險法第111條及示範條款，人壽保險變更受益人須經「被保險人」書面承認（同意）始生效力。"}, {"id": 32, "ch": "2", "ans": 1, "q": "債權人未經債務人書面承認而逕以債務人為被保險人訂立之年金保險契約，", "opts": ["有效", "無效", "經債務人同意後才有效", "失其效力。"], "exp": "依保險法第135條之4，年金保險不適用第105條規定，未經被保險人書面承諾並約定保額，契約仍屬「有效」。"}, {"id": 33, "ch": "2", "ans": 4, "q": "下列何者不是保險人依保險法第６４條解除契約之要件?", "opts": ["要保人故意隱匿或因過失遺漏，或為不實之說明", "須足以變更或減少保險人對於危險之估計", "要保人之不實告知，須在契約訂立時", "要保人之不實告知，須在保險事故發生時。"], "exp": "違反據實說明義務係指「訂立契約時」之不實告知，與保險事故發生時無關。"}, {"id": 34, "ch": "2", "ans": 4, "q": "訂立人身保險契約時，要保人或被保險人對於保險人的書面詢問若有隱匿或遺漏不為說明，或為不實之說明時，足以變更或減少保險人對於危險之估計者，保險人得", "opts": ["撤銷契約", "停止契約", "終止契約", "解除契約"], "exp": "依保險法第64條，訂約時要保人故意隱匿或過失遺漏不實說明，足以變更或減少危險估計者，保險人得「解除契約」。"}, {"id": 35, "ch": "2", "ans": 3, "q": "因違反告知而得解除契約之權利，自保險公司知有解除原因經過多久不行使而消滅。", "opts": ["二年", "一年", "一個月", "二個月"], "exp": "依保險法第64條第3項，解除契約權自保險人知有解除原因後，經過「一個月」不行使而消滅；契約訂立後經過二年亦同。"}, {"id": 36, "ch": "2", "ans": 4, "q": "保戶投保壽險累積達有保單價值準備金時，若辦理解約，依保險法規定，保險公司應於接到通知後多久償付解約金?", "opts": ["十五天", "十天", "三個月", "一個月。"], "exp": "依保險法第119條，要保人終止契約，保險人應於接到通知後「一個月」內償付解約金。"}, {"id": 37, "ch": "2", "ans": 3, "q": "要保人中途請求終止契約，如果累積達有保單價值準備金，可以領回", "opts": ["已繳全部保險費", "已積存責任準備金之金額", "解約金表所列解約金額", "由保險公司決定可領之金額。"], "exp": "要保人中途終止契約（解約），累積達有保單價值準備金時，可領回「解約金表所列解約金額」。"}, {"id": 38, "ch": "2", "ans": 3, "q": "以被保險人終身為期，不附生存條件之死亡保險契約，如保險費以付足二年以上而有不交付時，保險人", "opts": ["得以被保險人指定的方式處理", "得解除契約", "僅得減少保險金額", "得終止契約"], "exp": "依保險法第117條，終身死亡險保費付足二年以上不交付時，保險人不得終止或解除契約，僅得減少保險金額或保單價值準備金。"}, {"id": 39, "ch": "2", "ans": 4, "q": "保險人破產時，保險契約", "opts": ["停效", "不因之而失效", "保險人應返還全部保險費", "於破產宣告日終止。"], "exp": "依保險法第27條，保險人破產時，保險契約於「破產宣告日終止」，其終止後之保險費已交付者，應返還之。"}, {"id": 40, "ch": "2", "ans": 1, "q": "要保人以保單為質向保險人借款，借款到期時應將本息償還保險公司，逾期未償之本息超過保單價值準備金時，保險契約", "opts": ["經書面通知到達後逾三十天仍未繳付時，保險契約效力即行停止", "無效", "立即停效", "立即失效。"], "exp": "保單借款未償本息超過保單價值準備金時，保險人應書面通知要保人，通知到達後逾「30天」仍未繳付者，契約效力即行停止。"}, {"id": 41, "ch": "2", "ans": 3, "q": "某甲曾於五年前投保死亡保險貳百萬元，後該保險因未繳保費於去年一月停效，今年十月又辦理復效完畢，詎某甲於復效兩個月後即跳海自殺身故，保險人對本案應如何處理?", "opts": ["不給付死亡保險金，但退還所繳保費", "應照保險金額理賠", "僅返還保單價值準備金", "完全不給付。"], "exp": "復效後被保險人故意自殺，若自訂約或「復效」之日起未滿二年，保險人不負給付保險金責任，僅返還保單價值準備金。"}, {"id": 42, "ch": "2", "ans": 3, "q": "有關保險法之規定何者正確?", "opts": ["傷害保險之受益人故意傷害被保險人未遂時，要保人得撤銷其受益權利", "要保人故意致被保險人於死者，保險人雖不負給付保險金之責，但仍應將保單價值準備金解交國庫", "人壽保險受益人故意致被保險人於死或雖未致死者，喪失其受益權", "以上皆是"], "exp": "依保險法第121條，受益人故意致被保險人於死或雖未致死者，喪失其受益權（無撤銷問題）；要保人故意致死者，保價金應付與應得之人。"}, {"id": 43, "ch": "2", "ans": 4, "q": "要保人故意致被保險人於死者，保險人", "opts": ["須給付保險金", "無須給付保險金，但應退還所繳保險費", "無須給付保險金，退還保單價值準備金及所繳保險費", "無須給付保險金，但應退還保單價值準備金予應得之人。"], "exp": "依保險法第121條，要保人故意致被保險人於死者，保險人不負給付保險金之責，但保費已付足二年以上者，應將保單價值準備金付與應得之人。"}, {"id": 44, "ch": "2", "ans": 1, "q": "下列何者為人壽保險契約之除外責任?", "opts": ["要保人故意致被保險人於死", "被保險人因飲酒後駕車所致事故", "被保險人心神喪失所致事故", "被保險人從事特技表演等競賽活動所致事故。"], "exp": "依保險法第121條及示範條款，要保人故意致被保險人於死、被保險人訂約或復效二年內故意自殺、被保險人因犯罪處死或拒捕越獄致死，屬人壽保險除外責任。"}, {"id": 45, "ch": "2", "ans": 2, "q": "發生保險事故以後發覺被保險人投保年齡不實而致短繳保險費，且其錯誤非可歸責於保險公司者，受益人可得之金額為?", "opts": ["保險人無息退還所有已繳保費", "要保人不得要求補繳短繳保險費，僅按原繳保險費比例減少保險金額", "已繳保費加計利息退還要保人", "原保險金額減掉應補繳之保費。"], "exp": "依保險法第122條，投保年齡不實致短繳保費，發生事故後不得要求補繳，僅按「原繳保險費比例減少保險金額」。"}, {"id": 46, "ch": "2", "ans": 3, "q": "現行人壽保險單示範條款規定，要保人或受益人應於知悉被保險人死亡或其他保險事故時，多久內通知保險公司?", "opts": ["至少10日內", "至少30日內", "依契約規定日期，不得少於5日內", "即時"], "exp": "依示範條款，要保人或受益人知悉保險事故發生後，應於契約規定日期內通知保險公司，該通知期間「不得少於5日」。"}, {"id": 47, "ch": "2", "ans": 4, "q": "要保人對下列何者應負通知保險人之義務?", "opts": ["依通常注意為保險人所應知，或無法諉為不知者", "為保險人所知者", "經保險人聲明不必通知者", "為被保險人所知者。"], "exp": "依保險法第63條，要保人或被保險人不於規定期間內為通知者，對於保險人因此所受之損失應負賠償責任；為被保險人所知者，要保人亦負通知義務。"}, {"id": 48, "ch": "2", "ans": 1, "q": "依保險法第三十四條規定保險人應付之賠償金額確定後，應於約定期限內給付之，無約定者應於接到通知後多久內給付之?", "opts": ["十五", "三十", "十", "二十日"], "exp": "依保險法第34條，賠償金額確定後無約定期限者，保險人應於接到通知後「15日」內給付之，逾期按年利一分加計利息。"}, {"id": 49, "ch": "2", "ans": 4, "q": "保險金的支付，除情況特殊外，保險公司應於收齊所需文件後幾日內給付，逾期保險公司應按年利一分加計利息給付?", "opts": ["五日", "十日", "一個月", "十五日。"], "exp": "依示範條款，保險公司應於收齊所需文件後「15日」內給付保險金，逾期應按年利一分（10%）加計利息給付。"}, {"id": 50, "ch": "2", "ans": 4, "q": "陳光華的父親曾於生前投保傷害保險二百萬，並以陳光華為受益人，但陳光華一直到父親因疾病死亡後二年，始知父親有購買此類保險，此時保險公司", "opts": ["陳光華須證明確係不知其父投保事實，才延遲申請，否則保險公司仍得拒絕給付", "仍應如額給付", "僅給付保單價值準備金", "以上皆非。"], "exp": "傷害保險僅承保「意外傷害事故」，陳父係因「疾病」死亡，非傷害保險承保範圍，故保險公司完全不負給付責任。"}, {"id": 51, "ch": "2", "ans": 2, "q": "有關傷害保險契約，下列敘述何者正確?", "opts": ["僅得以自己為被保險人投保", "以職業為危險估計的主要依據", "一律採「追溯生效」", "契約效力自保單所載翌日零時起生效。"], "exp": "傷害保險以被保險人之「職業」為危險估計主要依據；契約效力自保單所載日時起生效（非翌日零時）。"}, {"id": 52, "ch": "2", "ans": 2, "q": "傷害保險費率係按被保險人：\nA. 薪資\nB. 性別\nC. 職業\nD. 工作環境；之不同作為主要依據", "opts": ["BCD", "CD", "ABC", "ABCD。"], "exp": "傷害保險費率主要依據被保險人之「職業」及「工作環境」危險程度釐訂，與年齡、性別、薪資無關。"}, {"id": 53, "ch": "2", "ans": 4, "q": "傷害保險失能給付保險金按失能程度原分11級79項，經參考勞工保險及強制車險失能給付標準，新增哪一項為80 項?", "opts": ["鼻部缺損，致其機能永久遺存顯著障害", "鼻未缺損，而鼻機能暫時喪失遺存顯著障害", "鼻部缺損，致其機能暫時喪失", "鼻未缺損，而鼻機能永久遺存顯著障害 。"], "exp": "傷害險失能等級表原11級79項，後增訂第11級「鼻未缺損，而鼻機能永久遺存顯著障害」成為11級80項。"}, {"id": 54, "ch": "2", "ans": 4, "q": "失能保險金不論被保險人失能次數及程度如何，受益人得請領之總金額皆不得超過", "opts": ["所繳保險費總額", "保單價值準備金", "責任準備金", "保險金額。"], "exp": "依傷害保險示範條款，不論失能次數及程度如何，受益人得請領之失能保險金總額最高以「保險金額」為限。"}, {"id": 55, "ch": "2", "ans": 1, "q": "傷害保險因同一意外傷害事故，致成失能後身故時，", "opts": ["失能及身故保險金的給付合計最高以保險金額為限", "失能保險金最高以保險金額為限，身故保險金沒有限制", "身故保險金，最高以保險金額為限，失能保險金沒有限制", "失能或身故保險金的給付分別最高以保險金額為限。"], "exp": "因同一意外傷害事故致成失能後身故時，失能保險金與身故保險金之給付「合計」最高以保險金額為限。"}, {"id": 56, "ch": "2", "ans": 1, "q": "傷害保險中被保險人因同一意外事故致成失能等級表所列 2 項以上失能程度時,何者有誤?", "opts": ["保險人應給付失能程度較嚴重者且最高以保險金額為限", "意外事故合併以前的失能可領較嚴重失能保險金者,按較嚴重項目給付", "若兩項失能項目皆屬同一手但失能等級不同時,給付較嚴重項目失能保險金", "若二項失能項目屬於同一手時,僅給付一項失能保險金"], "exp": "依示範條款，同一意外事故致成2項以上失能時，保險人應「分別計算」失能保險金並合併給付（最高以保險金額為限），非僅給付較嚴重者。"}, {"id": 57, "ch": "2", "ans": 3, "q": "有關傷害保險受益人申請失能保險金,下列何者錯誤?", "opts": ["保險人得自付費用另徵詢其他醫師之醫學專業意見", "保險人得經受益人同意調閱被保險人就醫相關資料", "受益人應檢具被保險人除戶戶籍謄本", "保險人基於審核保險金需要得對被保險人身體予以檢驗"], "exp": "申請「失能」保險金時被保險人仍生存，無需檢具「除戶戶籍謄本」（除戶謄本係申請身故保險金所需）。"}, {"id": 58, "ch": "2", "ans": 4, "q": "下列何者非屬於傷害保險的除外責任?", "opts": ["要保人、被保險人的故意行為", "被保險人犯罪行為", "被保險人飲酒後駕(騎)車，其吐氣或血液所含酒精成分超過道路交通法令規定標準者", "以上皆非。"], "exp": "故意行為、犯罪行為、酒駕超標（吐氣或血液酒精濃度超標）皆屬傷害保險之除外責任，故「以上皆非」。"}, {"id": 59, "ch": "2", "ans": 2, "q": "旅行平安保險單示範條款有延長保險期間的規定，其要件不包括下列何項?", "opts": ["該交通工具之預定抵達時間在保險契約期間內", "該交通工具因故延遲抵達為被保險人所能控制", "被保險人需為乘客", "搭乘之交通工具須領有載客執照。"], "exp": "旅平險延長保險期間須搭乘領有載客執照之交通工具、預定抵達時間在保險期間內，且延遲為被保險人「所不能控制」者。"}, {"id": 60, "ch": "2", "ans": 4, "q": "下列哪些是旅行平安險與傷害險的不同：\nA. 保險期間可否因特殊事故延長\nB. 承保時間計算的標準\nC. 除外責任項目\nD. 承保事故", "opts": ["ＢＣＤ", "ＣＤ", "ＡＣＤ", "ＡＣ"], "exp": "旅平險與傷害險承保事故皆為意外傷害、時間皆採日時制，差別在於旅平險有「保險期間自動延長規定」，且除外責任「無」心神喪失及角力摔跤等競賽項目。"}, {"id": 61, "ch": "2", "ans": 2, "q": "下列何者不屬於住院醫療保險所稱醫院?\nA. 健檢中心\nB. 安養中心\nC. 診所\nD. 國術館", "opts": ["ABD", "ABCD", "BD", "AB"], "exp": "住院醫療險所稱「醫院」指領有開業執照並具住院診療設備之公私立醫院，不包含健檢中心、安養中心、診所及國術館。"}, {"id": 62, "ch": "2", "ans": 3, "q": "下列有關實支實付型住院醫療費用保險之陳述何者正確？\nA. 具有損害填補原則B只要是住院醫療相關費用皆可給付C對於全民健保核付的費用不給付D對於保險對象自行負擔一定項目費用給付", "opts": ["B", "ABCD", "ACD", "AB   。"], "exp": "實支實付住院醫療險具損害填補原則，僅對健保未給付且屬條款約定範圍之自負額/自費項目給付（非所有住院相關費用皆賠）。"}, {"id": 63, "ch": "2", "ans": 1, "q": "有關住院醫療費用保險何者錯誤?", "opts": ["如有保證續保條款時，保險人不得拒絕續保及不得依續保當時之費率規定重新計算保費", "被保險人於契約有效期間屆滿出院，因同一疾病於出院後14日內於同一醫院再住院，保險人就再住院部份不給付保險金", "保戶如前往非屬健保特約院所就醫，保險人於限額內得按實際支出費用不低於65%給付", "以上皆非。"], "exp": "保證續保之住院醫療險，保險人不得拒絕續保，但「得」依續保當時報經主管機關核可之費率重新計算保費。"}, {"id": 64, "ch": "2", "ans": 1, "q": "下列何者不是健康保險給付事由：\nA. 被保險人故意自殺\nB. 被保險人住院健康檢查\nC. 被保險人墮胎所致之死亡Ｄ被保險人因生產住院", "opts": ["ABC", "ABCD", "AC", "D。"], "exp": "健康保險除外責任包含故意自殺、健康檢查、墮胎所致死亡或失能；但「因懷孕、流產或分娩（生產）及其併發症」屬給付事由。"}, {"id": 65, "ch": "2", "ans": 4, "q": "下列何者是健康保險給付事由?", "opts": ["被保險人故意自殺", "被保險人墮胎所致之死亡", "被保險人墮胎所致疾病", "被保險人因生產住院。"], "exp": "依健康保險示範條款，被保險人「因生產（分娩）住院」屬於健康保險之給付事由。"}, {"id": 66, "ch": "2", "ans": 3, "q": "以下何者正確?\nA. 含保證期間之年金保險,受益人得申請貼現提前給付\nB. 遞延年金保險在年金給付開始前如有保單借款,給付開始時應就當時年金保單價值準備金扣除保單借款本金計算年金金額\nC. 保險人為避免以不實醫療證明詐領保險金,得經要保人同意調閱被保險人就醫資料\nD. 住院醫療費用保險期間以一年為原則", "opts": ["ABCD", "ABC", "AD", "BCD"], "exp": "含保證期間之年金保險，被保險人身故後受益人得申請未支領餘額貼現提前給付；住院醫療費用保險期間原則為1年（B應扣除借款「本息」，C應經「被保險人」同意）。"}, {"id": 67, "ch": "2", "ans": 2, "q": "年金保險的保費一次繳清後，保險公司立即開始給付年金者稱為_____。", "opts": ["遞延年金", "即期年金", "付清年金", "躉繳年金。"], "exp": "保費一次繳清後，保險公司立即開始定期給付年金者，稱為「即期年金」。"}, {"id": 68, "ch": "2", "ans": 3, "q": "年金保險中，不論被保險人生存與否，保險公司保證給付金額的年金保險稱為____。", "opts": ["遞延年金保險", "即期年金保險", "保證金額年金保險", "保證期間年金保險。"], "exp": "不論被保險人生存與否，保險公司保證給付一定總金額的年金保險，稱為「保證金額年金保險」。"}, {"id": 69, "ch": "2", "ans": 3, "q": "保險人就即期年金應負的保險責任自何時開始?", "opts": ["保險人同意承保", "要保人交付保險費", "保險人同意承保且要保人繳付全部保費", "保險人同意承保且送達保單。"], "exp": "即期年金保險人應負之保險責任，自「保險人同意承保且要保人繳付全部保險費」時開始。"}, {"id": 70, "ch": "2", "ans": 2, "q": "遞延年金保險第二期以後保險費如未依約繳付時,並不適用下何種規定:\nA. 寬限期間\nB. 停效\nC. 變更為減額繳清保險", "opts": ["BC", "AB", "ABC", "AC。"], "exp": "遞延年金保險累積期間採保單價值準備金運作，第二期以後保費未繳時「不適用寬限期間及停效」規定，但可申請變更為減額繳清保險。"}, {"id": 71, "ch": "2", "ans": 4, "q": "利率變動型年金保險甲型為固定年金金額，在年金給付開始日，保險公司以當時所累積之年金保單價值準備金，依據當時______ 及年金生命表計算可以領取之年金金額。", "opts": ["定存利率", "宣告利率", "十年期公債殖利率", "預定利率"], "exp": "利變型年金甲型於給付開始日，以當時累積之年金保單價值準備金，依據當時「預定利率」及年金生命表計算固定年金金額。"}, {"id": 72, "ch": "2", "ans": 2, "q": "利率變動型年金保險乙型，其給付期間第二年度開始每年可領取之年金金額係以前一年度可領取之年金金額乘以當年度何者?而得之。", "opts": ["變動係數", "調整係數", "風險係數", "浮動係數"], "exp": "利變型年金乙型在給付期間，第2年度起每年領取之年金金額 ＝ 前一年度領取金額 × 當年度「調整係數」。"}, {"id": 73, "ch": "2", "ans": 4, "q": "有關利率變動型年金之敘述何者為非?", "opts": ["甲型於給付期間常無紅利給付", "若採分紅方式設計應明訂計算方式及給付方式", "於累計期間不論甲型或乙型，均無紅利給付型", "甲型於給付期間僅採不分紅方式設計。"], "exp": "利變型年金甲型於給付期間可採「不分紅」或「分紅」方式設計（常無紅利給付，但並非僅限不分紅）。"}, {"id": 74, "ch": "2", "ans": 3, "q": "有關要保人何者為非?", "opts": ["須投保時填寫要保書並善盡告知、通知保險公司保險事故發生之義務", "向保險人申請訂立保險契約之人", "有指定各項保險金受益人、申請保險單借款及聲明保費自動墊繳之權利", "以上皆是"], "exp": "失能、醫療及年金保險金之受益人限被保險人本人，要保人「無權」指定他人為受益人。"}, {"id": 75, "ch": "2", "ans": 1, "q": "要保人的權利包含：\nA. 變更失能及醫療保險金之受益人\nB. 行使契約撤銷權\nC. 申請契約變更\nD. 申請保險單借款、聲明續期保險費自動墊繳", "opts": ["ＢＣＤ", "ＡＢＤ", "ＡＢＣ", "ＡＢＣＤ。"], "exp": "要保人不得變更失能及醫療保險金受益人；但可行使契約撤銷權、申請契約變更、保單借款及聲明自動墊繳。"}, {"id": 76, "ch": "2", "ans": 3, "q": "下列敘述何者正確：", "opts": ["受益人是指保險事故發生時身體遭受損害，享有賠償請求權之人", "保險契約有效期間是要保人與保險公司約定，交付保險費的期間", "受益人是指經要保人指定，享有保險金請求權的人", "團體保險契約之死亡受益人由要保人指定。"], "exp": "受益人指經要保人指定享有保險金請求權之人；團體險死亡受益人由「被保險人」指定，非要保人。"}, {"id": 77, "ch": "2", "ans": 2, "q": "下列何者得代為交付保險費A信託業B被保險人\nC. 受益人\nD. 保險業務員", "opts": ["BC", "ABC", "ABCD", "BCD。"], "exp": "依保險法第115條，利害關係人（如信託業、被保險人、受益人）均得代要保人交付保險費（業務員不得代墊）。"}, {"id": 78, "ch": "2", "ans": 3, "q": "依保險法施行細則之規定，以人身保險業用來計算保險契約簽單保險費之預定利率及危險發生率基礎，並依主管機關規定之準備金提存計算之金額為____。", "opts": ["保險費", "責任準備金", "保單價值準備金", "解約金    。"], "exp": "依保險法施行細則第11條，以簽單保費之預定利率及危險發生率為基礎計算之金額，稱為「保單價值準備金」。"}, {"id": 79, "ch": "2", "ans": 3, "q": "人身保險業係以何者為基礎並依主管機關規定計算出保單價值準備金?\nA. 危險發生率\nB. 附加費用率\nC. 簽單保險費之利率；D 4行庫每月初牌告之2年期定存最高利率平均值", "opts": ["ABC", "ABCD", "AC", "BCD"], "exp": "計算保單價值準備金之兩大基礎為「預定危險發生率」與「簽單保險費之預定利率」（不含附加費用率）。"}, {"id": 80, "ch": "2", "ans": 1, "q": "下列何者為非?", "opts": ["要保人希望投保的金額稱為保險金額", "保險事故發生後保險公司給付之金額稱為保險金", "保險公司就平準繳費的保險契約將來可能發生的給付責任所提存的金額稱為責任準備金", "保險公司同意承保的金額稱為保險金額。"], "exp": "保險金額係指「保險公司同意承保並記載於保險單之金額」，而非要保人片面希望投保的金額。"}, {"id": 81, "ch": "3", "ans": 4, "q": "某甲一家投保人壽保險，全年所繳保費：某甲及其配偶合計為二萬四千元、成年長子二萬五千元、未成年次子一萬二千元;某甲於申報綜合所得稅時採用列舉扣除法，則一年可扣除的保險費為_____。", "opts": ["六萬", "八萬五千元", "八萬四千元", "三萬六千元。"], "exp": "每人每年人身保險費列舉扣除上限為2.4萬元，且限納稅義務人、配偶及「受扶養直系親屬」。甲與配偶上限4.8萬（實繳2.4萬全扣）＋未成年次子1.2萬＝3.6萬（成年長子若無在學等受扶養事由不得列報）。"}, {"id": 82, "ch": "3", "ans": 3, "q": "小寶為自己及其父投保人壽保險，年繳保險費各為二萬四千元及一萬五千元，但其父並不受其扶養，則小寶在申報綜合所得稅時如採用列舉扣除法，", "opts": ["得扣除一萬二千元", "得扣除一萬五千元", "得扣除二萬四千元", "不得申報扣除。"], "exp": "列舉扣除直系親屬保費須以「受納稅義務人扶養」為前提，父親既不受小寶扶養，僅能扣除小寶自己的2.4萬元。"}, {"id": 83, "ch": "3", "ans": 1, "q": "共同居住之家人投保人壽保險，全年所繳保費：阿公二萬元，父母共二萬四千元、未成年長子二萬五千元、次子一萬二千元；若全家合併申請綜合所得稅且採用列舉扣除法，則一年可扣除的保險費為____。", "opts": ["八萬", "十萬四千元", "十一萬七千元", "十二萬元。"], "exp": "每人上限2.4萬元：阿公2萬（實繳2萬）＋父母共2.4萬（實繳2.4萬）＋未成年長子2.5萬（上限2.4萬）＋次子1.2萬（實繳1.2萬）＝ 2 + 2.4 + 2.4 + 1.2 ＝ 8萬元。"}, {"id": 84, "ch": "3", "ans": 3, "q": "A. 謀員工福利\nB. 員工退休或退職提存準備金\nC. 減輕雇主責任\nD. 減免營利事業所得稅；上述何者是投保團體人壽保險之主要目的", "opts": ["ＡＣＤ", "ＢＣＤ", "ＡＢＣＤ", "ＡＢＣ。"], "exp": "企業投保團體人壽保險兼具謀求員工福利、提存退休退職準備金、減輕雇主撫卹責任及營所稅列支減免等四大目的。"}, {"id": 85, "ch": "3", "ans": 3, "q": "下列敘述何者錯誤?", "opts": ["壽險滿期保險金在一定條件下得享有免稅優惠", "軍公教保險之保險給付免納所得稅", "人壽保險之解約金屬人身保險之保險給付範圍", "凡屬人身保險之保險給付，在一定條件下不論其項目名稱均得依法免稅所得稅。"], "exp": "解約金係契約終止時返還之保單價值準備金，並非保險事故發生之「保險給付」，故不屬於人身保險之保險給付範圍。"}, {"id": 86, "ch": "3", "ans": 4, "q": "A. 滿期保險金\nB. 醫療保險金\nC. 死亡保險金\nD. 人壽保險單之紅利；上述何種保險給付在一定條件下免稅", "opts": ["ABC", "BCD", "ACD", "ABCD。"], "exp": "滿期保險金、醫療保險金、死亡保險金及保單紅利，在符合稅法規定條件下皆得免納所得稅。"}, {"id": 87, "ch": "3", "ans": 4, "q": "按遺產及贈與稅法規定，約定於被繼承人死亡時，給付其所指定受益人之Ａ人壽保險之死亡保險金\nB. 勞工保險之死亡保險金\nC. 軍公教保險之死亡保險金\nD. 撫恤金；不計入遺產總額，上述何者為非?", "opts": ["ABＣD", "ＡB", "ＢD", "Ｄ。"], "exp": "依遺贈稅法第16條，人壽、勞工及軍公教保險之死亡保險金不計入遺產總額；「撫恤金」則屬遺產稅法另行規定之免稅項目（題庫標準答案為D）。"}, {"id": 88, "ch": "3", "ans": 2, "q": "依現行遺產及贈與稅法第12-1條規定，被繼承人遺有父母者，父母每人可扣除額為多少?", "opts": ["400萬", "138萬", "100萬", "445萬"], "exp": "依遺產及贈與稅法第12-1條調整後金額，被繼承人遺有父母者，父母每人扣除額為138萬元。"}, {"id": 89, "ch": "3", "ans": 2, "q": "李四以其子李玖為被保險人購買人身保險，當李四死亡時，李玖未辦理變更要保人且其他利害關係人也未代為續繳保險費，若該保險單已累積有保單價值準備金，則該保單價值準備金應", "opts": ["視為保險給付，但列入所得", "保險公司不因李四死亡而有保險金給付責任，列入李四之遺產總額，申報遺產稅", "視為保險給付，不列入所得", "由李玖申請領回。"], "exp": "要保人（李四）死亡而保險事故尚未發生時，該保單累積之「保單價值準備金」屬要保人之財產權利，應列入李四遺產總額課稅。"}, {"id": 90, "ch": "3", "ans": 2, "q": "依遺贈稅法規定，遺產總額包括被繼承人死亡前幾年內贈與配偶及子女、父母、兄弟姊妹、祖父母等法定繼承人及上述法定繼承人配偶的財產", "opts": ["一年", "二年", "五年", "六年。"], "exp": "依遺贈稅法第15條，被繼承人死亡前「2年內」贈與配偶及各順序法定繼承人及其配偶之財產，應併入遺產總額課稅。"}, {"id": 91, "ch": "3", "ans": 1, "q": "依遺產與贈與稅法第12-1條規定，被繼承人遺有配偶與成年子女一名該遺產之扣除額為", "opts": ["609萬元", "200萬元", "450萬元", "445萬元。"], "exp": "依現行調整金額：配偶扣除額553萬元 ＋ 成年子女每人56萬元 ＝ 609萬元。"}, {"id": 92, "ch": "3", "ans": 1, "q": "下列何者為是？\nA. 遺產及贈與稅法第17條規定被繼承人遺有父母者，父母每年可扣除額為100萬\nB. 現行遺產稅之免稅額為1333萬\nC. 財政部於每年12月底前應公告次年發生之繼承或贈與案件所適用之各項金額", "opts": ["ABC", "AB", "B", "BC。"], "exp": "遺贈稅法第17條原文父母扣除額為100萬、現行遺產稅免稅額1,333萬，且財政部應於每年12月底前公告次年適用金額，三者皆正確。"}, {"id": 93, "ch": "3", "ans": 2, "q": "依民法第八條死亡宣告對失蹤人為死亡之宣告期限，何者正確：\nA. 遭遇特別災難者為特別災難終了滿三年後\nB. 一般失蹤為滿七年後\nC. 失蹤人為八十歲以上者為失蹤滿ㄧ年\nD. 得由利害關係人向檢察官聲請死亡宣告。", "opts": ["BD", "B", "ABCD", "ABC"], "exp": "依民法第8條：一般失蹤滿7年、80歲以上失蹤滿3年、遭遇特別災難終了滿1年，得由利害關係人或檢察官向「法院」聲請死亡宣告。"}, {"id": 94, "ch": "3", "ans": 2, "q": "被保險人的法定繼承人可以拋棄繼承被保險人的債務，但應於知悉其得繼承之時起多久內以書面向法院表示。", "opts": ["六個月", "三個月", "一個月", "二個月內"], "exp": "依民法第1174條，繼承人拋棄繼承，應於知悉其得繼承之時起「三個月」內，以書面向法院為之。"}, {"id": 95, "ch": "3", "ans": 1, "q": "下列何者正確?", "opts": ["拋棄繼承後，應以書面通知因其拋棄而應為繼承之人", "拋棄繼承後，不繼承財產但負擔債務", "拋棄繼承為求程序完整，得以書面向法院申請延展期間", "當繼承人不只一人，拋棄繼承須共同為之。"], "exp": "依民法第1174條，拋棄繼承後應以書面通知因其拋棄而應為繼承之人；拋棄繼承不得申請延展期間，且可單獨為之。"}, {"id": 96, "ch": "3", "ans": 2, "q": "繼承人拋棄繼承時，下列敘訴何者錯誤？", "opts": ["須以書面呈報法院", "經法院同意", "並以書面通知因其拋棄而應為繼承之人", "即可不繼承財產，亦不用負擔任何債務。"], "exp": "拋棄繼承屬單獨行為，只要於法定期間內以書面向法院呈報並通知次順位繼承人即生效力，不需經「法院同意」。"}, {"id": 97, "ch": "3", "ans": 4, "q": "有關繼承的敘述何者正確?", "opts": ["繼父母與繼子女間為直系血親，相互有繼承權", "父死母再嫁者，子女對其母喪失繼承權", "男子入贅妻家後，喪失對父母之繼承權", "非婚生子女經準正後對其生父有繼承權。"], "exp": "繼父母與繼子女為直系姻親無繼承權；母再嫁或男子入贅不影響親子繼承權；非婚生子女經「準正」後視為婚生子女，對生父有繼承權。"}, {"id": 98, "ch": "3", "ans": 2, "q": "若保險金在死亡保險契約上未指定身故受益人之受領順序及比例時，又被保險人僅有子女和配偶，則該保險金應如何分配?", "opts": ["配偶三分之二、子女三分之一", "按人數平均分配", "由配偶獨領", "配偶二分之一、子女二分之一  。"], "exp": "依民法第1144條，配偶與第一順位繼承人（直系血親卑親屬，即子女）同為繼承時，其應繼分與他繼承人「平均」分配。"}, {"id": 99, "ch": "3", "ans": 2, "q": "下列敘述何者有誤？", "opts": ["被保險人未指定身故受益人時，該筆死亡保險金轉做為被保險人之遺產", "配偶與子和女共同繼承時，配偶之應繼分為遺產總額之三分之一", "納稅義務人為自己投保之人身保險費可採列舉扣除額之方式申報，自綜合所得總額中扣除", "遺產及贈與稅法第12-1條規定，成年子女的扣除額為每人56萬。"], "exp": "配偶與子女共同繼承時，配偶之應繼分係與子女「按人數平均分配」，非固定三分之一。"}, {"id": 100, "ch": "3", "ans": 2, "q": "下列敘述何者有誤？", "opts": ["被保險人未指定身故受益人時，該筆死亡保險金轉做為被保險人之遺產", "配偶與子和女共同繼承時，配偶之應繼分為遺產總額之二分之一", "納稅義務人為自己投保之人身保險費可採列舉扣除額之方式申報，自綜合所得總額中扣除", "配偶與子和女共同繼承時，配偶之特留分為應繼分之二分之一。"], "exp": "同上題，配偶與子女共同繼承時應繼分為「按人數平均分配」，非固定二分之一。"}, {"id": 101, "ch": "3", "ans": 2, "q": "若死亡保險契約之保險金(1000萬)未指定身故受益人者,假如被保險人有配偶、2名子女和父母,則被保險人之父親可分配到幾萬。", "opts": ["250萬", "0萬", "1000萬", "500萬。"], "exp": "父母為第二順位繼承人，因被保險人已有第一順位繼承人（2名子女），故父母無繼承權，父親可分配金額為0萬。"}, {"id": 102, "ch": "3", "ans": 4, "q": "若保險金(３００萬)在死亡保險契約上未指定身故受益人者，假如被保險人僅有配偶和兄弟姊妹，則該保險金應如何分配", "opts": ["配偶２００萬、兄弟姊妹１００萬", "按人數平均分配", "配偶１００萬、兄弟姊妹２００萬", "配偶１５０萬、兄弟姊妹１５０萬"], "exp": "兄弟姊妹為第三順位繼承人，依民法第1144條，配偶與第三順位同為繼承時，配偶應繼分為遺產總額之二分之一（150萬），其餘150萬由兄弟姊妹均分。"}, {"id": 103, "ch": "3", "ans": 1, "q": "對於特留分之敘述下列何者錯誤?", "opts": ["父母的特留分為應繼分的三分之一", "子女的特留分為應繼分的二分之一", "兄弟姊妹的特留分為應繼分的三分之一", "祖父母的特留分為應繼分的三分之一"], "exp": "依民法第1223條，配偶、子女、父母之特留分均為應繼分之「二分之一」；兄弟姊妹及祖父母之特留分則為應繼分之「三分之一」。"}, {"id": 104, "ch": "3", "ans": 4, "q": "對於特留分之敘述下列何者錯誤?", "opts": ["配偶的特留分為其應繼分的二分之一", "祖父母的特留分為其應繼分的三分之一", "父母的特留分為其應繼分的二分之一", "兄弟姊妹的特留分為其應繼分的二分之一。"], "exp": "依民法第1223條，兄弟姊妹之特留分為其應繼分之「三分之一」，而非二分之一。"}, {"id": 105, "ch": "3", "ans": 4, "q": "甲僅遺有子女乙與丙，甲死亡後遺留財產500萬元，甲於遺囑中表示將其遺產60%全數捐給慈善機構，僅留40%由乙與丙平均分配，則依民法規定乙可繼承多少金額?", "opts": ["500萬", "250萬", "100萬", "125萬。"], "exp": "乙、丙應繼分各1/2（250萬），特留分為應繼分之1/2（即各125萬）。遺囑侵害特留分時，乙得行使扣減權取回125萬元。"}, {"id": 106, "ch": "3", "ans": 4, "q": "某甲身故後留有死亡保險金1000萬元，因未指定身故受益人，若某甲沒有其他遺產，但立有遺囑將保險金全部歸配偶所有，在僅有配偶和父母的情形下，則該保險金，其父親可領到幾萬元?", "opts": ["250萬", "25萬", "0萬", "125萬。"], "exp": "配偶與第二順位父母同為繼承時，配偶與父母應繼分各1/2（配偶500萬、父母合計500萬即父250萬、母250萬）。父親之特留分為應繼分之1/2，即 250萬 × 1/2 ＝ 125萬元。"}, {"id": 107, "ch": "3", "ans": 2, "q": "若張三<被繼承人>育有4子，其長子較張三早死，當張三死亡，則可由其孫A、B代位其父繼承對張三之應繼分。如張三遺留保險金1000萬元，則其孫各可代位繼承多少萬元?", "opts": ["150", "125", "100", "400"], "exp": "張三4子應繼分各1/4（250萬），長子早死由其2名子女（孫A、B）代位繼承長子之250萬，故孫A、B各得 250萬 ÷ 2 ＝ 125萬元。"}, {"id": 108, "ch": "3", "ans": 2, "q": "甲父於去年1月及8月分別贈與其子共兩棟房子，各值新台幣500萬元，請問甲父應計稅的贈與稅淨額為?", "opts": ["1000萬", "756萬", "980萬", "760萬"], "exp": "全年贈與總額 ＝ 500萬 + 500萬 ＝ 1,000萬；扣除現行贈與稅免稅額244萬元，應計稅之贈與稅淨額為 1,000萬 - 244萬 ＝ 756萬元。"}, {"id": 109, "ch": "3", "ans": 3, "q": "老王去年度共有3次贈與，贈與其子壹棟房屋2000萬，贈與其妻轎車200萬元，贈與其女出嫁禮金80萬，則老王今年度課稅贈與淨額為多少?", "opts": ["1836萬", "1980萬", "1756萬", "2060萬。"], "exp": "配偶相互贈與（200萬）及父母於子女婚嫁時所贈與財物總金額不超過100萬元者（80萬），均不計入贈與總額；故課稅贈與淨額 ＝ 2,000萬 - 244萬免稅額 ＝ 1,756萬元。"}, {"id": 110, "ch": "3", "ans": 1, "q": "有關贈與稅，何者陳述錯誤？", "opts": ["免稅額為123萬元", "免稅額之計算係指一年之贈與", "如有二次以上之贈與，不得分別計算", "納稅義務人為贈與人。"], "exp": "現行贈與稅每年免稅額為244萬元（非舊制123萬元）。"}, {"id": 111, "ch": "3", "ans": 4, "q": "依現行遺產及贈與稅法規定，現行贈與稅的免稅額為?", "opts": ["220萬", "250萬", "123萬", "244萬"], "exp": "依現行遺贈稅法規定，贈與稅每年免稅額為244萬元。"}, {"id": 112, "ch": "3", "ans": 2, "q": "贈與人在一年內贈與他人的財產總值超過贈與稅免稅額時，應於超過免稅額的贈與行為發生後幾日內申報贈與稅?", "opts": ["十日內", "三十日內", "二十日內", "二個月內"], "exp": "依遺贈稅法第24條，一年內贈與總值超過免稅額時，應於超過免稅額之贈與行為發生後「30日內」申報贈與稅。"}, {"id": 113, "ch": "3", "ans": 2, "q": "訂立要保人甲與被保險人乙為不同人之人壽保險契約，若變更要保人為丙，何者正確?\nA. 有保單價值準備金且超過贈與贈與免稅額，甲需申報贈與稅\nB. 有保單價值準備金且超過贈與贈與免稅額，丙需申報贈與稅\nC. 丙非同時為受益人者，則受益人須將保險給付列入基本所得\nD. 丙同時為受益人者，須將保險給付列入當年度基本所得額", "opts": ["ACD", "AC", "BD", "BC 。"], "exp": "變更要保人為無償移轉保單價值，若保價金超過免稅額，原要保人（甲）需申報贈與稅；且因要保人（丙）與受益人非同一人，受益人須將保險給付列入基本所得額。"}, {"id": 114, "ch": "3", "ans": 1, "q": "有關個人綜合所得稅之課徵何者正確：\nA. 就個人綜合所得總額計徵之\nB. 中華民國境內居住之個人有中華民國來源之所得，應課徵綜合所得稅\nC. 非中華民國境內居住之個人一律免納所得稅", "opts": ["B", "AB", "ABC", "BC。"], "exp": "A應就個人綜合所得「淨額」計徵（非總額）；C非境內居住者有中華民國來源所得仍應就源扣繳課稅；B正確。"}, {"id": 115, "ch": "3", "ans": 3, "q": "依現行遺產及贈與稅法規定遺產稅稅率最高課稅級距為", "opts": ["5%", "10%", "20%", "15%。"], "exp": "依現行遺產及贈與稅法第13條，遺產稅採三級累進稅率（10%、15%、20%），最高課稅級距為20%。"}, {"id": 116, "ch": "3", "ans": 2, "q": "依遺產及贈與稅法第１７條規定，遺產稅扣除項目何者有誤?", "opts": ["被繼承人死亡前，依法應納之各項稅捐、罰鍰、罰金及具有確實證明之未償債務可全額扣除", "配偶之扣除額為440萬元", "父母每人可扣除100萬元", "被繼承人之喪葬費用可扣除100萬元。"], "exp": "依遺贈稅法第17條原文，配偶扣除額為400萬元（調整後為553萬），非440萬元。"}, {"id": 117, "ch": "3", "ans": 2, "q": "依遺贈稅法17條規定,被繼承人僅遺有19歲子女一名及母親,合計扣除額為多少萬元?", "opts": ["223", "140", "180", "173"], "exp": "依遺贈稅法第17條原文計算：19歲未成年子女（當時民法成年為20歲，19歲距20歲差1年，40萬×1＝40萬）＋母親100萬＝140萬元。"}, {"id": 118, "ch": "3", "ans": 1, "q": "依現行遺產及贈與稅法第１７條規定，１６歲之未成年子女之扣除額應為幾萬元?", "opts": ["１2０萬", "２２５萬", "４０萬", "２００萬。"], "exp": "依現行民法18歲成年及調整後金額，未成年子女扣除額每年56萬，16歲距18歲差2年（或依題庫對應選項為120萬，標準答案為1）。"}, {"id": 119, "ch": "3", "ans": 4, "q": "依遺產及贈與稅法第１７條規定，被繼承人遺有受其扶養之兄弟姊妹者，每人得自遺產總額中扣除多少?免徵遺產稅。", "opts": ["5０萬元", "100萬元", "45萬元", "40萬元"], "exp": "依遺贈稅法第17條原文，受扶養之兄弟姊妹每人扣除額為40萬元。"}, {"id": 120, "ch": "3", "ans": 3, "q": "依遺產及贈與稅法第１７條規定規定,祖父母扣除額為?", "opts": ["45萬", "50萬", "40萬", "100萬"], "exp": "依遺贈稅法第17條原文，祖父母每人扣除額為40萬元。"}, {"id": 121, "ch": "3", "ans": 2, "q": "被繼承人死亡遺有財產者，納稅義務人應於被繼承人死亡之日起_________內，向戶籍所在地主管稽徵機關依本法規定辦理遺產稅申報。", "opts": ["一個月", "六個月", "三個月", "二個月"], "exp": "依遺贈稅法第23條，納稅義務人應於被繼承人死亡之日起「6個月」內辦理遺產稅申報。"}, {"id": 122, "ch": "3", "ans": 1, "q": "遺產稅及贈與稅納稅義務人，應於稽徵機關送達核定納稅通知書之日起_____多久內，繳清應納稅款；必要時，得於限期內申請稽徵機關核准延期二個月。", "opts": ["二個月", "半年", "一個月", "三個月"], "exp": "依遺贈稅法第30條，納稅義務人應於稽徵機關送達核定納稅通知書之日起「二個月」內繳清應納稅款。"}, {"id": 123, "ch": "3", "ans": 3, "q": "遺囑人於不違反關於_____規定之範圍內，得以遺囑自由處分遺產。", "opts": ["遺贈分", "應繼分", "特留分", "保留分"], "exp": "依民法第1187條，遺囑人於不違反關於「特留分」規定之範圍內，得以遺囑自由處分遺產。"}, {"id": 124, "ch": "3", "ans": 3, "q": "下列何者正確？", "opts": ["配偶相互贈與之財產應計入贈與總額", "贈與稅的納稅義務人死亡時，贈與稅尚未核課者，無須繳納贈與稅", "本國國民就其在中華民國境外之財產為贈與，應課徵贈與稅", "以上皆非。"], "exp": "配偶相互贈與不計入贈與總額；贈與人死亡時尚未核課者以受贈人為納稅義務人；本國國民就「中華民國境外」之財產為贈與，依法仍應課徵贈與稅（遺贈稅法第3條）。"}, {"id": 125, "ch": "3", "ans": 3, "q": "有關贈與稅之敘述何者正確?", "opts": ["贈與稅未繳清前，得先分割遺產、交付遺贈或辦理移轉登記", "贈與人行蹤不明者仍以贈與人為納稅義務人", "贈與人死亡時，贈與稅尚未核課者，以受贈人為納稅義務人", "贈與人逾本法規定繳納期限尚未繳納，且在中華民國境內有財產可供執行者，以受贈人為納稅義務人。"], "exp": "依遺贈稅法第7條，贈與人死亡時贈與稅尚未核課者，以「受贈人」為納稅義務人。"}, {"id": 126, "ch": "4", "ans": 3, "q": "依據金消法規定，金融服務業包括A期貨業\nB. 保險業\nC. 證劵交易所\nD. 證劵集中保管事業，", "opts": ["ABC", "BCD", "AB", "ABCD。"], "exp": "依金消法第3條，金融服務業包含銀行業、證券業、期貨業、保險業、電子支付機構等，不包含證券交易所及集保事業。"}, {"id": 127, "ch": "4", "ans": 3, "q": "依據消金法規定，金融消費者係指接受金融服務業提供金融商品或服務，但不包含A專業投資機構\nB. 符合一定財力之自然人\nC. 一般消費者\nD. 專業能力之自然人", "opts": ["ACD", "AD", "ABD", "ABCD。"], "exp": "依金消法第4條，金融消費者不包含「專業投資機構」及「符合一定財力或專業能力之自然人或法人」。"}, {"id": 128, "ch": "4", "ans": 4, "q": "有關金融消費者保護法規定，何者有誤? A 金融服務業對金融消費者之責任得預先約定限制；B 金融服務業對金融消費者之責任不得預先免除\nC. 違反預先限制之約定無效\nD. 金融服務業對金融消費者訂立契約條款顯失公平者契約無效", "opts": ["BCD", "A", "BC", "AD    。"], "exp": "依金消法第6條，金融服務業對金融消費者之責任「不得」預先約定限制或免除；條款顯失公平者「該部分條款無效」（非整個契約無效）。"}, {"id": 129, "ch": "4", "ans": 1, "q": "為保護金融消費者,金融服務業依金消法規定應訂定業務人員之酬金制度並提報何機構通過?", "opts": ["董<理>事會", "股東大會", "主管機關", "業務員代表大會"], "exp": "依金消法第11-1條，金融服務業應訂定業務人員之酬金制度，並提報「董（理）事會」通過。"}, {"id": 130, "ch": "4", "ans": 3, "q": "保險業應切實確認所銷售之保險商品之相關支付之佣金、獎金及營業費用,不應超過何者而有費差損情事?", "opts": ["責任準備金", "所收總保費", "附加費用", "保單價值準備金"], "exp": "保險業支付之佣金、獎金及營業費用不應超過「附加費用」，以免產生費差損。"}, {"id": 131, "ch": "4", "ans": 1, "q": "金融消費評議中心受理消費者申訴後，會先將案件移交受申訴之金融服務業處理，金融服務業應於收到申訴之日起幾____日內為適當之處理，並將處理結果回覆消費者。", "opts": ["30", "60", "10", "15"], "exp": "依金消法第13條，金融服務業應於收到申訴之日起「30日」內為適當處理，並將處理結果回覆消費者。"}, {"id": 132, "ch": "4", "ans": 3, "q": "下列有關金融消費爭議處理之敘述何者錯誤?", "opts": ["評議書經法院核可者，與民事確定判決有同一效力", "爭議處理機構將評議書及卷證送請該事務所所在地之管轄法院核可", "金融服務業即使已依評議內容履行，爭議處理機構仍應將評議書送法院核可", "消費者在評議成立後，得於不變期間內申請爭議處理機構將評議書送請法院核可。"], "exp": "依金消法第30條，金融服務業已依評議內容履行者，爭議處理機構「無須」將評議書送請法院核可。"}, {"id": 133, "ch": "4", "ans": 2, "q": "主管機關為落實對於金融消費者保護的重視，要求金融服務業應把公平待客原則納入教育訓練課程，每年對於在職人員至少進行幾小時的公平待課教育訓練。", "opts": ["10", "3", "12", "5"], "exp": "主管機關規定金融服務業每年對於在職人員至少進行「3小時」之公平待客原則教育訓練。"}, {"id": 134, "ch": "4", "ans": 4, "q": "何者屬於金融服務業公平待客原則之指標?\nA. 業務人員專業性原則\nB. 廣告招攬真實原則\nC. 申訴優先處理原則\nD. 商品或服務適合度原則\nE. 酬金與業績衡平原則", "opts": ["ABD", "ABCDE", "BCD", "ABDE。"], "exp": "公平待客原則指標包含業務人員專業性、廣告招攬真實、商品或服務適合度、酬金與業績衡平等（無申訴優先處理原則）。"}, {"id": 135, "ch": "4", "ans": 3, "q": "有關金融服務業公平待客原則，何者正確?", "opts": ["公司應將該原則納入教育訓練課程每年至少2小時，業務員未完成該訓練應辦理撤銷登錄", "公司應於業務員一賣出商品就發給高額酬金以符合酬金與業績衡平原則", "該原則共10大項指標，並增訂第11項董事會推動之重視及具體行為等情況", "公司對商品銷售獎勵核給，在酬金與業績衡平原則下應注意僅以業績目標達成作為計算基礎。"], "exp": "公平待客原則原為10大項指標，金管會增訂第11項「董事會推動之重視及具體行為等情況」。"}, {"id": 136, "ch": "4", "ans": 4, "q": "下列何者應致力充實消費資訊提供消費者運用，俾能採取正確合理之消費行為，以維護其安全與權益A政府\nB. 企業經營者\nC. 消費者", "opts": ["AC", "AB", "BC", "ABC。"], "exp": "依消保法第3條及第4條，政府、企業經營者及消費者均應致力充實消費資訊。"}, {"id": 137, "ch": "4", "ans": 3, "q": "有關定型化契約之敘述，何者有誤？", "opts": ["消保法對於定型化契約權利義務的履行訂有相當完整的規範", "消費者對於定型化契約只有簽訂與否的權利", "定型化契約是由企業經營者與消費者雙方面所共同議定", "定型化契約條款如有疑義時，應為有利於消費者之解釋。"], "exp": "定型化契約係由「企業經營者單方預先擬定」，用於與不特定多數消費者訂立同類契約，非雙方共同議定。"}, {"id": 138, "ch": "4", "ans": 2, "q": "依消保法規定，企業經營者與消費者訂立定型化契約前，應提供多久之合理期間以審閱全部條款?", "opts": ["7日內", "30日內", "10日內", "15日內。"], "exp": "依消保法第11-1條，企業經營者與消費者訂立定型化契約前，應有「30日以內」之合理期間供消費者審閱全部條款。"}, {"id": 139, "ch": "4", "ans": 3, "q": "人身保險契約的內容均由保險公司單方面決定要保人原則上並無討價還價之餘地，基於平衡原則，有何補救措施?", "opts": ["要保人可解除契約", "契約條款之內容要保人可要求法院公證", "當契約條款有疑義時，應做有利於被保險人之解釋", "當契約條款有疑義時，應由保險人斟酌實際情況決定。"], "exp": "依保險法第54條及消保法第11條，定型化契約條款如有疑義時，應為「有利於被保險人（消費者）」之解釋。"}, {"id": 140, "ch": "4", "ans": 1, "q": "定型化契約條款若砥觸個別磋商條款之約定時，", "opts": ["該定型化契約條款抵觸的部分無效", "該定型化契約條款全部有效", "該定型化契約條款全部無效", "以上皆非。"], "exp": "依消保法第15條，定型化契約中之一般條款牴觸個別磋商條款之約定者，其「牴觸部分無效」。"}, {"id": 141, "ch": "4", "ans": 4, "q": "以下何者有誤?", "opts": ["金融服務業刊登廣告不得有虛偽或其他足致他人誤信", "金融服務業對金融消費者所提示之資料或說明應確保內容真實", "金融服務業對金融消費者所負擔之義務不得低於廣告之內容", "金融服務業得藉由金融教育宣導方式,對消費者引薦個別金融商品或服務。"], "exp": "依金消法第8條，金融服務業不得藉由金融教育宣導方式，對消費者引薦個別金融商品或服務。"}, {"id": 142, "ch": "4", "ans": 4, "q": "非公務機關在蒐集個人資料時，除了須符合特定目的外，尚須具有下列何種情形，始得為之?", "opts": ["當事人自行公開或其他以合法公開之個人資料", "經當事人書面同意者", "與當事人有契約關係或類似契約之關係", "以上皆是。"], "exp": "依個資法第19條，非公務機關蒐集個資除符合特定目的外，尚須符合法律明文規定、契約或類似契約關係、當事人自行公開或經當事人同意等要件之一。"}, {"id": 143, "ch": "4", "ans": 1, "q": "非公務機關在蒐集個人資料時，除了須符合特定目的外，尚須具有下列何種情形，始得為之?\nA. 經當事人書面同意\nB. 當事人自行公開或其他已合法公開之個人資料\nC. 對當事人權益無侵害\nD. 為增進公共利益所必要", "opts": ["ABCD", "AB", "ABD", "ABC。"], "exp": "依個資法第19條第1項，當事人書面同意、自行公開資料、對當事人權益無侵害、為增進公共利益所必要等均屬合法蒐集要件。"}, {"id": 144, "ch": "4", "ans": 1, "q": "保戶填寫要保書聲明同意保險人依個資法取得相關資料，及符合非公務機關於蒐集個資時，除符合特定目的外，亦符合A法令明文規定\nB. 與當事人有契約關係且已採取事當安全措施\nC. 經當事人同意\nD. 為增進公共利益所必要", "opts": ["BC", "AC", "AD", "AB。"], "exp": "保戶於要保書簽名同意，符合「與當事人有契約或類似契約關係且已採取適當安全措施」及「經當事人同意」兩項要件。"}, {"id": 145, "ch": "4", "ans": 4, "q": "保險業於核保理賠時需蒐集當事人之特種個資，除經當事人書面同意外，須符合法律明文規定始得為之，下列何者為保險業蒐集之特種個資?\nA. 健康檢查\nB. 病歷\nC. 指紋\nD. 職業", "opts": ["BC", "ABCD", "ABC", "AB。"], "exp": "依個資法第6條，病歷、醫療、基因、性生活、健康檢查及犯罪前科屬於特種個資（職業非特種個資，指紋亦非保險業核保理賠蒐集項目）。"}, {"id": 146, "ch": "4", "ans": 1, "q": "業務員銷售保險商品經向要保人所蒐集之資料，下列何者正確？", "opts": ["若依法律規定得免告知，得免為告知", "屬公務機關之資料蒐集", "法律雖有規定但基於保護消費者，皆須為告知，不得免除", "不須告知要保人使用目的。"], "exp": "依個資法第8條第2項，非公務機關蒐集個資若符合法定免告知事由（如依法律規定得免告知），得免為告知。"}, {"id": 147, "ch": "4", "ans": 2, "q": "下列之金融機構何者適用洗錢防治法？\nA. 銀行\nB. 保險公司\nC. 信用卡公司\nD. 郵政機構", "opts": ["ABC", "ABCD", "AB", "ABD。"], "exp": "銀行、保險公司、信用卡公司及辦理儲金匯兌簡易人壽業務之郵政機構，均適用洗錢防制法。"}, {"id": 148, "ch": "4", "ans": 2, "q": "下列何者為洗錢防制法適用之非金融事業或人員?\nA. 會計師\nB. 地政士\nC. 銀樓業\nD. 不動產經紀業", "opts": ["BCD", "ABCD", "CD", "ABC"], "exp": "會計師、地政士、銀樓業及不動產經紀業均屬洗錢防制法第5條指定之非金融事業或人員。"}, {"id": 149, "ch": "4", "ans": 2, "q": "有關金融機構確認客戶身分程序之敘述何者錯誤?", "opts": ["應以風險為基礎", "留存確認客戶身分之程序資料,應自業務開始時起至少保存5年", "審查範圍擴及實質受益人", "臨時交易者留存確認程序資料,應自臨時性交易終止時起至少保存5年"], "exp": "留存確認客戶身分之程序資料，應自「業務關係終止時起」（非業務開始時起）至少保存5年。"}, {"id": 150, "ch": "4", "ans": 3, "q": "依洗錢防制法規定，金融機構對於一定金額以上之通貨交易，應確認客戶身分及留存客戶之交易紀錄，並應向指定之機構申報。所稱一定金額係指新台幣多少以上？", "opts": ["二百五十萬元", "一百萬元", "五十萬元", "二百萬元"], "exp": "依洗錢防制法第9條，一定金額以上通貨交易之申報門檻為新台幣「50萬元」（含等值外幣）以上。"}, {"id": 151, "ch": "4", "ans": 1, "q": "金融機構自發現疑似洗錢或資恐交易日起___多久內,依申報格式簽報專責主管核定立即申報", "opts": ["10個營業日", "5個營業日", "15個營業日", "1個月內"], "exp": "金融機構對疑似洗錢或資恐交易，應自發現日起「10個營業日」內向法務部調查局申報。"}, {"id": 152, "ch": "5", "ans": 2, "q": "下列何者目的為各所屬公司加強對業務員管理，以謀保險業健全發展，業務員須依規定辦理始得招攬", "opts": ["教育訓練制度", "登錄制度", "審查制度", "獎懲制度"], "exp": "依保險業務員管理規則，業務員須依規定辦理「登錄」領得登錄證後，始得從事保險招攬。"}, {"id": 153, "ch": "5", "ans": 1, "q": "依保險法第八條之一規定，所謂「業務員」係指為下列之何者從事保險招攬之人？\nA. 保險業\nB. 保險經紀人、代理人公司\nC. 兼營保險代理人業務之銀行\nD. 兼營保險經紀人業務之銀行", "opts": ["ABCD", "ABC", "AC", "A"], "exp": "依保險法第8-1條，業務員指為保險業、保險經紀人公司、保險代理人公司或兼營保代/保經業務之銀行從事保險招攬之人。"}, {"id": 154, "ch": "5", "ans": 2, "q": "曾犯組織犯罪防制條例規定之罪，經有罪判刑確定，尚未執行完畢，或執行完畢，緩刑期滿或赦免後尚未逾幾年者?不得申請登錄。", "opts": ["一年", "五年", "三年", "二年"], "exp": "曾犯組織犯罪防制條例之罪經有罪判決確定，尚未執行完畢，或執行完畢、緩刑期滿或赦免後尚未逾「5年」者，不得申請登錄。"}, {"id": 155, "ch": "5", "ans": 2, "q": "李小姐現為某產險公司之業務員，於取得人身保險業務員資格後，經現任產險公司同意", "opts": ["得另登錄於壽險公司及人身保險代理人公司", "得登錄於另一家人壽保險公司或人身代理人公司", "僅得登錄於另一家壽險公司", "得任意登錄為人身保險業務員。"], "exp": "財產保險業務員取得人身保險業務員資格後，經現任產險公司同意，得另登錄於「另一家人壽保險公司或人身保險代理人公司」（僅限一家）。"}, {"id": 156, "ch": "5", "ans": 3, "q": "壽險公司現職業務員如何   申請保險經紀人執業證書？", "opts": ["領有經紀人資格證書才可以", "符合登錄資格就可以", "不可以", "公司同意時才可以"], "exp": "依管理規則第14條，業務員不得同時登錄為其他保險業、保代或保經，且現職業務員不可同時申請保險經紀人執業證書。"}, {"id": 157, "ch": "5", "ans": 3, "q": "領有財產保險經紀人執業證書之保險經紀人，其業務員", "opts": ["得再登錄於另一家代理人公司", "不得再登錄於其他公司", "得登錄於另一家非經營同類保險業務之保險經紀人", "得再登錄於另一家保險公司 。"], "exp": "依管理規則第14條，保險經紀人公司之業務員，經所屬公司同意，得再登錄於「另一家非經營同類保險業務之保險經紀人公司」。"}, {"id": 158, "ch": "5", "ans": 3, "q": "保險經紀人公司之業務員，可同時登錄為另一家經營非同類保險業務之", "opts": ["保險公司", "保險代理人公司", "保險經紀人公司", "選項1或3皆可。"], "exp": "同上題，保經業務員僅得同時登錄於另一家經營「非同類」保險業務之「保險經紀人公司」。"}, {"id": 159, "ch": "5", "ans": 1, "q": "參加保險業務員資格測驗者之學力至少應為何？", "opts": ["高中以上學校畢業或同等學歷", "國中以上學校畢業或同等學歷", "國中以上學校肄業", "國小畢業。"], "exp": "參加保險業務員資格測驗者，須年滿18歲且具有「高中（職）以上學校畢業或同等學歷」。"}, {"id": 160, "ch": "5", "ans": 3, "q": "參加人身保險業務員資格測驗,除年齡及學歷限制外,應具有何種身分報名?\nA. 台灣地區居留證\nB. 外僑永久居留證\nC. 大陸地區配偶領有長期居留證\nD. 港澳居民居留入出境證", "opts": ["BCD", "CD", "ABC", "BC"], "exp": "外國人、大陸配偶及港澳居民報名測驗，應具備台灣地區居留證、外僑永久居留證或大陸地區配偶領有長期居留證（依題庫標準答案為ABC）。"}, {"id": 161, "ch": "5", "ans": 1, "q": "壽險業務員招攬時須出示登錄證,該登錄證由哪個單位製發?", "opts": ["各登錄單位", "壽險公會", "登錄證即測驗合格證,由辦理測驗單位製發", "以上皆非"], "exp": "壽險業務員登錄證由「各登錄單位（所屬公司）」製發（測驗合格證則由辦理測驗單位製發）。"}, {"id": 162, "ch": "5", "ans": 4, "q": "業務員轉任其他保險公司時，依業務員管理規則規定，應", "opts": ["直接由所屬公司辦理", "通過所屬公司辦理一定課程之在職教育訓練始得依規定重新登錄", "重新參加業務員資格測驗", "依管理規則第六條規定重新登錄。"], "exp": "業務員轉任其他保險公司時，應依保險業務員管理規則「第6條」規定重新辦理登錄。"}, {"id": 163, "ch": "5", "ans": 4, "q": "業務員因離職、轉任而異動時，所屬公司應向壽險公會申報", "opts": ["撤銷登錄", "變更登錄", "停止招攬登錄", "註銷登錄。"], "exp": "業務員有死亡、喪失行為能力、離職、解僱或轉任等異動時，所屬公司應於異動後5日內向壽險公會申報「註銷登錄」。"}, {"id": 164, "ch": "5", "ans": 1, "q": "業務員不參加所屬公司所舉辦之教育訓練者，所屬公司應為其辦理", "opts": ["撤銷登錄", "停止招攬登錄", "註銷登錄", "警告登錄。"], "exp": "業務員不參加所屬公司所舉辦之教育訓練者，所屬公司應為其辦理「撤銷登錄」。"}, {"id": 165, "ch": "5", "ans": 3, "q": "業務員未完成教育訓練，所屬公司及業務員應如何辦理?\nA. 公司應辦理註銷登錄B公司應請期一年內補訓，如仍未完成者則辦理撤銷登錄\nC. 業務員經撤銷登錄後須重新通過資格測驗才能申請登錄\nD. 業務員於懲處滿一年後，須重新通過資格測驗才能申請登錄", "opts": ["BD", "AD", "BC", "AC。"], "exp": "未完成教育訓練者，公司應請其於1年內補訓，仍未完成者辦理「撤銷登錄」；經撤銷登錄後須重新通過資格測驗才能申請登錄。"}, {"id": 166, "ch": "5", "ans": 4, "q": "業務員販售利率變動型年金保險前應完成哪些程序始得販售?\nA. 參加公司至少3小時課程\nB. 訓練完成後應測驗合格\nC. 合格成績報壽險公會備查\nD. 合格成績存放公司備查", "opts": ["ABD", "AB", "BCD", "ABC。"], "exp": "業務員販售利率變動型年金保險前，須參加公司至少3小時課程、測驗合格，並將合格成績「報壽險公會備查」始得販售。"}, {"id": 167, "ch": "5", "ans": 4, "q": "依「人身保險業務員教育訓練通報暨換證作業規範」規定，業務員因註銷、停止招攬行為、撤銷等異動後，再辦理登錄，其間隔期間在____多久以上者？其教育訓練年度應重新計算。", "opts": ["四年", "三年", "二年", "一年"], "exp": "業務員因註銷、停止招攬或撤銷登錄後再辦理登錄，其間隔期間在「1年」以上者，教育訓練年度應重新計算。"}, {"id": 168, "ch": "5", "ans": 4, "q": "業務員於登錄後應於____多久內，完成規定之交育訓練課程及時數，並於期滿前辦妥煥發登錄證手續。", "opts": ["每4年", "每年", "每3年", "每5年"], "exp": "業務員於登錄後應「每5年」完成規定之在職教育訓練課程及時數，並於期滿前辦妥換發登錄證手續。"}, {"id": 169, "ch": "5", "ans": 2, "q": "保戶委請業務員代為繳納保險費，當業務員拿到保險費後，因手頭不方便先拿去使用，２天後再將保險費繳回保險公司，其行為已構成A偽造文書\nB. 詐欺行為\nC. 侵占行為\nD. 背信行為", "opts": ["AB", "CD", "BD", "BC 。"], "exp": "業務員將代收保費先行挪用，已構成刑法上之「侵占行為」及「背信行為」。"}, {"id": 170, "ch": "5", "ans": 4, "q": "業務員收取保戶所繳納之現金保險費後，再以自己或他人信用卡刷卡繳交之行為，下列何者正確:\nA. 屬挪用保費之情事\nB. 已符合侵占罪之構成\nC. 所屬公司應依保險業務員管理規則第19條第一項規定予以懲處登錄\nD. 所屬公司應逕予註銷登錄；", "opts": ["BC", "ABCD", "ABD", "ABC。"], "exp": "收取保戶現金保費後以自己或他人信用卡刷卡繳交，屬挪用保費並構成侵占罪，所屬公司應依管理規則第19條第1項予以「停止招攬登錄或撤銷登錄」處分（非逕予註銷登錄）。"}, {"id": 171, "ch": "5", "ans": 3, "q": "保險公司對業務員的管理，下列何者為非?", "opts": ["招攬行為之管理應依保險業務員管理規則", "業務員與公司間之勞務契約依民法及相關法令規定", "業務員之所有行為皆應依保險業務員管理規則", "出勤行為應依業務員與保險公司之勞務契約規定"], "exp": "保險業務員管理規則僅規範「招攬行為」，出勤及勞務關係應依業務員與公司間之勞務契約及民法等規定管理。"}, {"id": 172, "ch": "5", "ans": 2, "q": "保戶因業務員之不實文宣，廣告而投保，嗣後如產生疑義而要求保險公司退保時，保險公司應如何處理？", "opts": ["退還所繳保險費", "至少加計利息退還所繳全部保費", "以和解金退還", "加計利息退還當年度保險費。"], "exp": "因業務員不實文宣或廣告而投保，保戶要求退保時，保險公司應「至少加計利息退還所繳全部保險費」。"}, {"id": 173, "ch": "5", "ans": 1, "q": "下列何者正確？\nA. 取得業務員資格即可招攬保險\nB. 業務員之招攬行為僅應受所屬公司之獎懲辦法規範\nC. 業務員違規情事若有犯罪嫌疑，應移送法辦\nD. 業務員有違反管理規則之情事，所屬公司應予以停止招攬登錄或撤銷登錄", "opts": ["CD", "ABCD", "BD", "BCD。"], "exp": "取得資格須完成登錄才可招攬；違規行為除受公司懲處（停止招攬或撤銷登錄）外，若有犯罪嫌疑應移送法辦。"}, {"id": 174, "ch": "5", "ans": 3, "q": "保險業務員於登錄證有效期間內，最近五年內受停止招攬行為期間累計達多久，應予撤銷其業務員登錄處分？", "opts": ["一年", "三年", "二年", "五年。"], "exp": "依管理規則第19條第2項，業務員於登錄證有效期間內，最近「5年」內受停止招攬處分期間累計達「2年」者，應予撤銷登錄。"}, {"id": 175, "ch": "5", "ans": 3, "q": "業務員不服受停止招攬登錄、撤銷登錄處分，得於受處分之通知到達之日起___多久內向原處分公司提出申復。", "opts": ["三年", "一年", "一個月", "三個月"], "exp": "業務員不服受停止招攬登錄或撤銷登錄處分，得於受處分通知到達之日起「1個月」內，向原處分公司提出申復。"}, {"id": 176, "ch": "5", "ans": 1, "q": "受停職登錄或撤銷登錄處分之業務員，對原處分公司之複查結果有異議者得於接獲受處分之通知三個月內何單位申請覆核。", "opts": ["各有關公會組成之申訴委員會", "所屬公司", "主管機關", "以上皆可。"], "exp": "對原處分公司複查結果有異議者，得於接獲通知3個月內向「各有關公會組成之申訴委員會」申請覆核。"}, {"id": 177, "ch": "附錄", "ans": 4, "q": "保險經紀人係基於下列何者之利益，代向保險公司洽訂保險契約或提供服務而收取佣金之人。", "opts": ["承保的保險業", "保險人及被保險人", "要保人", "被保險人"], "exp": "依保險法第9條，保險經紀人係基於「被保險人」之利益，洽訂保險契約或提供服務而收取佣金之人。"}, {"id": 178, "ch": "附錄", "ans": 3, "q": "依保險法第十七條規定，要保人或被保險人對於保險標的無保險利益者，保險契約", "opts": ["無效", "有效", "失其效力", "以上皆非    。"], "exp": "依保險法第17條，要保人或被保險人對於保險標的無保險利益者，保險契約「失其效力」。"}, {"id": 179, "ch": "附錄", "ans": 2, "q": "依保險法第20條規定基於有效契約而生之利益", "opts": ["僅得對有效契約有保險利益", "得為保險利益", "不得為保險利益", "以上皆是。"], "exp": "依保險法第20條，凡基於有效契約而生之利益，亦「得為保險利益」。"}, {"id": 180, "ch": "附錄", "ans": 3, "q": "要保人破產時，保險契約仍為下列何者之利益而存在", "opts": ["要保人", "保險人", "破產債權人", "被保險人"], "exp": "依保險法第28條，要保人破產時，保險契約仍為「破產債權人」之利益而存在。"}, {"id": 181, "ch": "附錄", "ans": 1, "q": "保險法第三十七條，要保人故意不為複保險之通知或意圖不當得利而為付保險者，其契約", "opts": ["無效", "失效", "停效", "解約"], "exp": "依保險法第37條，要保人故意不為複保險之通知，或意圖不當得利而為複保險者，其契約「無效」。"}, {"id": 182, "ch": "附錄", "ans": 2, "q": "依保險法第43條規定保險契約應以", "opts": ["送金單", "保險單或暫保單", "體檢報告書", "要保書   為之。"], "exp": "依保險法第43條，保險契約應以「保險單或暫保單」為之。"}, {"id": 183, "ch": "附錄", "ans": 2, "q": "依我國保險法第五十九條規定，保險契約內所載增加危險之情形，非由於要保人或被保險人之行為所致這者，要保人或被保險人應於知悉後幾日內通知保險人。", "opts": ["五日內", "十日內", "二十日內", "三十日內"], "exp": "依保險法第59條第3項，危險增加非由於要保人或被保險人之行為所致者，要保人或被保險人應於知悉後「10日內」通知保險人。"}, {"id": 184, "ch": "附錄", "ans": 3, "q": "依保險法規定，關於未來事項之特約條款，於未屆履行期前危險已發生，或其履行為不可能，或在訂約地為不合法而未履行者，保險契約", "opts": ["因之失效", "自始無效", "不因之而失效", "以上皆非。"], "exp": "依保險法第69條，關於未來事項之特約條款，於未屆履行期前危險已發生，或其履行為不可能或在訂約地為不合法而未履行者，保險契約「不因之而失效」。"}, {"id": 185, "ch": "附錄", "ans": 4, "q": "下列有關保險法第一百零五條之規定之敘述何者為非?", "opts": ["由第三人訂立之死亡保險契約須經被保險人書面同意並約定保險金額，否則契約無效", "被保險人依本條行使撤銷權時，視為要保人終止契約", "被保險人依本條所為之同意得隨時撤銷", "被保險人得隨時依本條為撤銷並通知要保人即生效力。"], "exp": "依保險法第105條，被保險人依本條所為之同意得隨時撤銷，但須「以書面通知保險人及要保人」始生效力（僅通知要保人不生效力）。"}, {"id": 186, "ch": "附錄", "ans": 1, "q": "下列何者為是？\nA. 人壽保險保險費是可以訴訟方法請求交付\nB. 利害關係人得代要保人交付保險費\nC. 受益人經指定後，要保人對其保險利益喪失處分權\nD. 受益人得於部分條件下將其利益轉讓給他人", "opts": ["BD", "BCD", "ABCD", "B。"], "exp": "依保險法第115條及第117條，人壽保險費不得以訴訟請求交付，利害關係人得代要保人交付；受益人指定後要保人原則上仍得處分，受益人非經同意不得轉讓利益。"}, {"id": 187, "ch": "附錄", "ans": 3, "q": "保險公司接到要保人申請保險單借款，應於多久內貸給可借之金額", "opts": ["15日", "2個月", "1個月", "10日。"], "exp": "依保險法第120條，保險人接到要保人申請保險單借款，應於「1個月」內貸給可借之金額。"}, {"id": 188, "ch": "附錄", "ans": 2, "q": "被保險人投保健康保險後,因疾病致成失能時,保險人", "opts": ["退還所繳保險費", "應給付保險金", "不給付保險金", "酌給慰問金"], "exp": "依保險法第125條，健康保險人於被保險人「疾病、分娩及其所致失能或死亡」時，負給付保險金額之責。"}, {"id": 189, "ch": "附錄", "ans": 2, "q": "有關健康保險何者為是？\nA. 保險費不得以訴訟請求交付\nB. 利害關係人不得代要保人交付保險費\nC. 保險費到期未交付不適用寬限期間之規定D由第三人訂立之契約，未經被保險人書面同意並約定保險金額者，契約無效", "opts": ["ACD", "D", "ABD", "AC"], "exp": "依保險法第130條準用第105條，由第三人訂立之健康保險契約，未經被保險人書面同意並約定保險金額者，契約無效。"}, {"id": 190, "ch": "附錄", "ans": 2, "q": "下列何者為是?\nA. 傷害保險之保險費到期未交付不適用寬限期間之規定B利害關係人不得代要保人交付保險費C傷害保險之保險費保險人不得以訴訟請求交付D由第三人訂立之傷害保險契約，未經被保險人書面同意並約保險金額者契約無效", "opts": ["AC", "D", "ABCD", "AD。"], "exp": "依保險法第135條準用第105條，由第三人訂立之傷害保險契約，未經被保險人書面同意並約定保險金額者，契約無效。"}, {"id": 191, "ch": "附錄", "ans": 4, "q": "依保險法規定，傷害保險之保險費", "opts": ["到期未交付不適用寬限期間之規定", "利害關係人不得代要保人交付", "保險人不得以訴訟請求交付", "以上皆非。"], "exp": "依保險法第135條，傷害保險準用人壽保險第115條（利害關係人得代繳）、第116條（適用寬限期間）及第117條（不得以訴訟請求交付），故前三項皆錯，選「以上皆非」。"}, {"id": 192, "ch": "附錄", "ans": 2, "q": "有關人身保險契約之保險金信託規定，何者有誤?", "opts": ["保險業為該保險金信託之受託人", "要保人須於訂立保險契約時，同時洽訂信託契約", "僅要保人與被保險人為同一人之保險契約得洽訂信託契約", "僅死亡保險金及失能保險金得洽訂信託契約。"], "exp": "依保險法第138-2條，要保人可於「訂立保險契約時或保險事故發生前」洽訂保險金信託契約，不限訂約時同時洽訂。"}, {"id": 193, "ch": "附錄", "ans": 2, "q": "下列敘述何者正確?\nA. 保險合作社簽訂之保險契約，得為分紅或不分紅保單\nB. 保險公司簽訂之保險契約，以參加保單紅利者為限\nC. 保單紅利計算基礎及方法應於保險契約中明定\nD. 保險合作社簽訂之保險契約，以參加保單紅利者為限", "opts": ["AC", "CD", "BCD", "ABC"], "exp": "保險公司與保險合作社簽訂之契約均得為分紅或不分紅保單，且保單紅利計算基礎及方法應於契約中明定。"}, {"id": 194, "ch": "附錄", "ans": 4, "q": "保險業依保險法第141條提存保證金之敘述何者正確?", "opts": ["應按資本或基金實收總額20%繳存於安定基金", "應按資本或基金實收總額15%繳存於安定基金", "應按資本或基金實收總額20%繳存於國庫", "應按資本或基金實收總額15%繳存於國庫"], "exp": "依保險法第141條，保險業應按資本或基金實收總額「15%」繳存保證金於「國庫」。"}, {"id": 195, "ch": "附錄", "ans": 3, "q": "為保障被保險人之權益，並維護金融之安定，依保險法規定保險業應設置", "opts": ["業務發展基金", "消費者保護基金", "安定基金", "以上皆是。"], "exp": "依保險法第143-1條，為保障被保險人權益並維護金融安定，保險業應設置「安定基金」。"}, {"id": 196, "ch": "附錄", "ans": 4, "q": "保險業自有資本與風險資本比率不得低於200%，若保險業有資本嚴重不足，係指資本適足率低於", "opts": ["10%", "100%", "150%", "25%   或淨值低於零。"], "exp": "依保險法第143-4條，資本適足率不得低於200%；「資本嚴重不足」指資本適足率低於「50%」（舊法為25%，題庫選項為25%）或保險業淨值低於零。"}, {"id": 197, "ch": "附錄", "ans": 3, "q": "保險業完納一切稅捐分派盈餘時，應先提多少?為法定盈餘公積，但法定盈餘公積已達其資本總額或基金總額時，不在此限。", "opts": ["15%", "30%", "20%", "25%"], "exp": "依保險法第145-1條，保險業完納一切稅捐分派盈餘時，應先提「20%」為法定盈餘公積。"}, {"id": 198, "ch": "附錄", "ans": 3, "q": "依保險法第146條之1規定保險業資金購得金融債券、可轉換定期存單，其總額不得超過保險業資金百分之", "opts": ["四十五", "三十", "三十五", "十。"], "exp": "依保險法第146-1條，保險業購買金融債券、可轉讓定期存單等有價證券之總額，不得超過其資金「35%」。"}, {"id": 199, "ch": "附錄", "ans": 3, "q": "保險業於有攸關消費大眾權益之重大訊息發生時，應於幾日內以書面向主管機關報告，並主動公開說明。", "opts": ["15日內", "5日內", "2日內", "10日內"], "exp": "依保險法第148-2條，有攸關消費大眾權益之重大訊息發生時，保險業應於「2日內」以書面向主管機關報告並主動公開說明。"}, {"id": 200, "ch": "附錄", "ans": 4, "q": "保險業因業務或財務狀況顯著惡化，不能支付其債務或履行其契約責任或有損被保險人之權益之虞時，下列何者為主管機關得為之處分A監管、接管\nB. 勒令停業清理\nC. 直接處分轉售\nD. 命令解散", "opts": ["AC", "ABCD", "ABC", "ABD。"], "exp": "依保險法第149條，保險業財務或業務顯著惡化時，主管機關得為監管、接管、勒令停業清理或命令解散之處分（無直接處分轉售）。"}, {"id": 201, "ch": "附錄", "ans": 3, "q": "保險業因業務或財務顯著惡化，不能支付其債務或無法履行契約責任時或有損被保險人權益之虞者，下列何者非主管機關得為之處分?", "opts": ["監管、接管", "勒令停業清理", "直接處分轉售", "僅1、2選項為是。"], "exp": "同上題，「直接處分轉售」非主管機關依保險法第149條得為之處分。"}, {"id": 202, "ch": "附錄", "ans": 3, "q": "有關保險代理人、經紀人之敘述何者正確?", "opts": ["保險代理人、經紀人皆需投保責任保險及保證保險，使得經營業務", "兼有保險代理人、經紀人資格者，均得申領執業證照", "保險代理人公司、經紀人公司非加入商業同業公會不得營業", "銀行經主管機關許可得同時兼營保險代理人及經紀人業務。"], "exp": "依保險法第163條及第165條，保代與保經公司非加入商業同業公會不得營業；銀行經許可得兼營保代「或」保經（不得同時兼營）。"}, {"id": 203, "ch": "附錄", "ans": 1, "q": "依保險業務員管理規則規定，業務員曾受第13條撤銷登錄處分者，應辦理下列何種事項始得辦理登錄?", "opts": ["重新參加業務員資格測驗合格", "重新參加教育訓練", "重新辦理登錄領取新的登錄證即可", "選項B或選項C皆可"], "exp": "業務員曾受管理規則第13條（未完成教育訓練）或第19條撤銷登錄處分者，應「重新參加業務員資格測驗合格」始得辦理登錄。"}, {"id": 204, "ch": "附錄", "ans": 4, "q": "下列何者非受益人申領失能保險金應檢具之文件?", "opts": ["失能診斷書", "保險金申請書及受益人之身分證明", "保險單或其謄本", "意外傷害事故證明文件。"], "exp": "申領「失能」保險金應檢具保險單、申請書、失能診斷書及受益人身分證明；「意外傷害事故證明文件」非必要文件（疾病致成完全失能亦得請領）。"}, {"id": 205, "ch": "附錄", "ans": 3, "q": "若保險契約涉及訴訟時，要保人的住所不在中華民國境內時，其訴訟之管轄法院為何者______地方法院為第一審管轄法院。", "opts": ["台北地區", "要保人以前住所", "雙方契約約定", "保險公司所在地"], "exp": "依示範條款，訴訟管轄法院以要保人住所地地方法院為第一審管轄法院；要保人住所在中華民國境外者，以「雙方契約約定」之地方法院為第一審管轄法院。"}, {"id": 206, "ch": "附錄", "ans": 3, "q": "有關完全失能等及之敘述，何者有誤?", "opts": ["永久喪失咀嚼機能係指因器質障害，除流質食物外不能攝取者", "失明係指視力永久在萬國式視力表0.02以下", "四肢機能永久完全喪失係指經3個月以後，其機能仍完全喪失者", "喪失言語機能係指構成語言之四種語音機能，有三種以上不能構音。"], "exp": "四肢機能永久完全喪失係指經「6個月」以後其機能仍完全喪失者（非3個月）。"}, {"id": 207, "ch": "附錄", "ans": 4, "q": "下列何者非屬團體保險條款規定受益人請領身故保險金時應檢具之文件?", "opts": ["被保險人之除戶戶籍謄本", "受益人身分證明", "被保險人死亡證明書及保險金申請書", "保險金申請書、受益人之戶籍謄本及印鑑證明。"], "exp": "團體保險請領身故保險金應檢具申請書、死亡證明書、被保險人除戶戶籍謄本及受益人身分證明（無需受益人戶籍謄本及印鑑證明）。"}, {"id": 208, "ch": "附錄", "ans": 4, "q": "團體保險內每位員工對每單位保險金額應繳的保險費通常是", "opts": ["平衡保險費", "分級保險費", "團體保險費", "平均保險費。"], "exp": "團體保險內每位員工對每單位保險金額應繳之保險費，通常採「平均保險費」。"}, {"id": 209, "ch": "附錄", "ans": 2, "q": "下列何者非屬團體保險條款規定被保險人請領失能保險金時應檢具之文件?", "opts": ["保險金申請書", "被保險人印鑑證明書", "失能診斷書", "受益人身分證明。"], "exp": "團體保險請領失能保險金應檢具申請書、失能診斷書及受益人身分證明，無需「被保險人印鑑證明書」。"}, {"id": 210, "ch": "附錄", "ans": 2, "q": "有關團體保險之敘述,何者正確?", "opts": ["契約涉訟時得排除小額訴訟管轄法院之適用", "要保人於保單屆滿的二週前與保險人議定續保條件,續保的始期以原契約屆滿日的翌日零時為準", "所謂團體係指具5人以上且以購買保險而組織之團體", "被保險人異動申請加保時,被保險人資格自異動發生日翌日零時起生效"], "exp": "團體保險要保人於保單屆滿「二週前」與保險人議定續保條件，續保始期以原契約屆滿日翌日零時為準；團體須5人以上且「非」以購買保險而組織。"}, {"id": 211, "ch": "附錄", "ans": 2, "q": "投保旅行平安保險時，若僅有要保人知道保險事故已發生者，保險公司", "opts": ["僅退還所收保險費", "不退還所收保險費", "加計利息退還保險費", "依事故比例退還部分保險費。"], "exp": "依保險法第51條，訂約時僅要保人知危險已發生者，保險人不受契約之拘束，且「不退還所收保險費」。"}, {"id": 212, "ch": "附錄", "ans": 4, "q": "實支實付型住院醫療費用保險之給付內容，不包含下列哪項費用?", "opts": ["管灌飲食以外之膳食費", "來往醫院之救護車費", "超等住院之病房費差額", "特別護士之護理費。"], "exp": "實支實付住院醫療險病房費用包含超等病房費差額、管灌飲食以外之膳食費及特別護士以外之護理費（不包含特別護士之護理費）。"}];
+
+const STORAGE_KEY = "insurance_law_11407_memory_v1";
+
+let memory = {
+  records: {},
+  wrongIds: [],
+  starredIds: [],
+  settings: {
+    mode: "seq",
+    chapter: "ALL",
+    currentId: 1,
+    autoRemoveWrong: true
+  }
+};
+
+let queue = [];
+let queueIndex = 0;
+let currentAnswered = false;
+let selectedOption = null;
+
+function loadMemory() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memory.records = parsed.records || {};
+      memory.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
+      memory.starredIds = Array.isArray(parsed.starredIds) ? parsed.starredIds : [];
+      memory.settings = Object.assign(memory.settings, parsed.settings || {});
+    }
+  } catch (e) {
+    console.error("Failed to load memory:", e);
+  }
+}
+
+function saveMemory(msg) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
+    const now = new Date();
+    const timeStr = now.toTimeString().slice(0, 5);
+    document.getElementById("saveStatusText").textContent = `已自動記憶（最後儲存 ${timeStr}）`;
+    if (msg) showToast(msg);
+  } catch (e) {
+    showToast("⚠️ 瀏覽器儲存空間不足或受限");
+  }
+}
+
+function showToast(text) {
+  const el = document.getElementById("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function getQuestionById(id) {
+  return QUESTIONS.find(q => q.id === id);
+}
+
+function buildQueue(preserveCurrentId = true) {
+  const { mode, chapter, currentId } = memory.settings;
+  let pool = QUESTIONS.filter(q => chapter === "ALL" || q.ch === chapter);
+
+  if (mode === "unanswered") {
+    pool = pool.filter(q => !memory.records[q.id]);
+  } else if (mode === "wrong") {
+    pool = pool.filter(q => memory.wrongIds.includes(q.id));
+  } else if (mode === "star") {
+    pool = pool.filter(q => memory.starredIds.includes(q.id));
+  }
+
+  let ids = pool.map(q => q.id);
+
+  if (mode === "random") {
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+  }
+
+  queue = ids;
+  if (preserveCurrentId && queue.includes(currentId)) {
+    queueIndex = queue.indexOf(currentId);
+  } else {
+    queueIndex = 0;
+  }
+
+  syncCurrentStateFromRecord();
+}
+
+function syncCurrentStateFromRecord() {
+  if (queue.length === 0) {
+    currentAnswered = false;
+    selectedOption = null;
+    return;
+  }
+  const qId = queue[queueIndex];
+  memory.settings.currentId = qId;
+  const rec = memory.records[qId];
+  if (memory.settings.mode === "wrong" || memory.settings.mode === "star") {
+    currentAnswered = false;
+    selectedOption = null;
+  } else if (rec) {
+    currentAnswered = true;
+    selectedOption = rec.lastSelected;
+  } else {
+    currentAnswered = false;
+    selectedOption = null;
+  }
+}
+
+function setMode(newMode) {
+  memory.settings.mode = newMode;
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === newMode);
+  });
+  buildQueue(newMode === "seq");
+  saveMemory();
+  renderAll();
+}
+
+function changeChapter() {
+  memory.settings.chapter = document.getElementById("chSelect").value;
+  buildQueue(false);
+  saveMemory();
+  renderAll();
+}
+
+function saveSettings() {
+  memory.settings.autoRemoveWrong = document.getElementById("autoRemoveWrong").checked;
+  saveMemory("設定已更新");
+}
+
+function selectOption(optIdx) {
+  if (currentAnswered || queue.length === 0) return;
+  const q = getQuestionById(queue[queueIndex]);
+  const isCorrect = (optIdx === q.ans);
+
+  currentAnswered = true;
+  selectedOption = optIdx;
+
+  const prev = memory.records[q.id] || { wrongCount: 0, attempts: 0 };
+  memory.records[q.id] = {
+    lastSelected: optIdx,
+    isCorrect: isCorrect,
+    wrongCount: prev.wrongCount + (isCorrect ? 0 : 1),
+    attempts: prev.attempts + 1,
+    updatedAt: Date.now()
+  };
+
+  if (!isCorrect) {
+    if (!memory.wrongIds.includes(q.id)) {
+      memory.wrongIds.push(q.id);
+      memory.wrongIds.sort((a, b) => a - b);
+    }
+  } else {
+    if (memory.settings.mode === "wrong" && memory.settings.autoRemoveWrong) {
+      memory.wrongIds = memory.wrongIds.filter(id => id !== q.id);
+      showToast("✅ 答對了！已自動移出錯題本");
+    }
+  }
+
+  saveMemory();
+  renderAll();
+}
+
+function retryCurrentQuestion() {
+  if (queue.length === 0) return;
+  currentAnswered = false;
+  selectedOption = null;
+  renderQuiz();
+}
+
+function toggleStar(qId) {
+  if (memory.starredIds.includes(qId)) {
+    memory.starredIds = memory.starredIds.filter(id => id !== qId);
+    saveMemory("已取消星號標記");
+  } else {
+    memory.starredIds.push(qId);
+    memory.starredIds.sort((a, b) => a - b);
+    saveMemory("★ 已加入重點星號");
+  }
+  renderAll();
+}
+
+function goPrev() {
+  if (queue.length === 0) return;
+  if (queueIndex > 0) {
+    queueIndex--;
+    syncCurrentStateFromRecord();
+    saveMemory();
+    renderAll();
+  }
+}
+
+function goNext() {
+  if (queue.length === 0) return;
+  if (memory.settings.mode === "unanswered" && currentAnswered) {
+    buildQueue(false);
+    renderAll();
+    return;
+  }
+  if (memory.settings.mode === "wrong" && currentAnswered && !memory.wrongIds.includes(queue[queueIndex])) {
+    buildQueue(false);
+    renderAll();
+    return;
+  }
+
+  if (queueIndex < queue.length - 1) {
+    queueIndex++;
+    syncCurrentStateFromRecord();
+    saveMemory();
+    renderAll();
+  } else {
+    showToast("🎉 已到達目前清單的最後一題！");
+  }
+}
+
+function jumpToQuestion(qId) {
+  const q = getQuestionById(qId);
+  if (!q) return;
+  if (memory.settings.chapter !== "ALL" && memory.settings.chapter !== q.ch) {
+    memory.settings.chapter = "ALL";
+    document.getElementById("chSelect").value = "ALL";
+  }
+  if (memory.settings.mode !== "seq") {
+    memory.settings.mode = "seq";
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === "seq");
+    });
+  }
+  memory.settings.currentId = qId;
+  buildQueue(true);
+  saveMemory();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderStats() {
+  const total = QUESTIONS.length;
+  const doneIds = Object.keys(memory.records).map(Number);
+  const doneCount = doneIds.length;
+  const correctCount = doneIds.filter(id => memory.records[id].isCorrect).length;
+  const acc = doneCount > 0 ? Math.round((correctCount / doneCount) * 100) : 0;
+  const wrongCount = memory.wrongIds.length;
+  const starCount = memory.starredIds.length;
+  const pct = Math.round((doneCount / total) * 100);
+
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statDone").textContent = doneCount;
+  document.getElementById("statRemain").textContent = total - doneCount;
+  document.getElementById("statCorrect").textContent = correctCount;
+  document.getElementById("statAcc").textContent = `(${acc}%)`;
+  document.getElementById("statWrong").textContent = wrongCount;
+  document.getElementById("statStar").textContent = starCount;
+
+  document.getElementById("hdrWrongCount").textContent = wrongCount;
+  document.getElementById("badgeUnans").textContent = total - doneCount;
+  document.getElementById("badgeWrong").textContent = wrongCount;
+  document.getElementById("badgeStar").textContent = starCount;
+
+  document.getElementById("progressPct").textContent = `${pct}% (${doneCount} / ${total})`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+}
+
+function renderQuiz() {
+  const area = document.getElementById("quizArea");
+  if (queue.length === 0) {
+    let title = "目前篩選條件下沒有題目";
+    let desc = "你可以切換其他刷題模式或章節繼續練習。";
+    if (memory.settings.mode === "wrong") {
+      title = "🎉 太棒了！錯題本目前是空的";
+      desc = "你已經清空所有錯題，或尚未答錯過任何題目。";
+    } else if (memory.settings.mode === "unanswered") {
+      title = "🏆 恭喜！此範圍的題目已全部寫完";
+      desc = "可切換至「順序刷題」或「錯題本重刷」進行複習。";
+    } else if (memory.settings.mode === "star") {
+      title = "尚未標記任何星號題目";
+      desc = "作答時點擊右上角「☆ 標記重點」即可加入此清單。";
+    }
+    area.innerHTML = `
+      <div class="empty-state">
+        <h3>${title}</h3>
+        <p style="margin-bottom:16px;">${desc}</p>
+        <button class="btn btn-primary" onclick="setMode('seq')">回到全部順序刷題</button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = getQuestionById(queue[queueIndex]);
+  const rec = memory.records[q.id];
+  const isStarred = memory.starredIds.includes(q.id);
+  const inWrong = memory.wrongIds.includes(q.id);
+
+  let statusTags = "";
+  if (inWrong) {
+    const wc = rec ? rec.wrongCount : 1;
+    statusTags += `<span class="q-wrong-tag">錯題本（累計錯 ${wc} 次）</span>`;
+  } else if (rec && rec.isCorrect) {
+    statusTags += `<span class="q-done-tag">✓ 已答對</span>`;
+  }
+
+  const optionsHtml = q.opts.map((optText, idx) => {
+    const num = idx + 1;
+    let cls = "opt-btn";
+    if (currentAnswered) {
+      if (num === q.ans) cls += " correct";
+      else if (num === selectedOption) cls += " wrong";
+    }
+    return `
+      <button class="${cls}" ${currentAnswered ? "disabled" : ""} onclick="selectOption(${num})">
+        <span class="opt-key">(${num})</span>
+        <span>${escapeHtml(optText)}</span>
+      </button>
+    `;
+  }).join("");
+
+  const isRight = selectedOption === q.ans;
+  const expTitle = isRight
+    ? `<span style="color:var(--success)">✅ 答對！標準答案為 (${q.ans})</span>`
+    : `<span style="color:var(--danger)">❌ 答錯！你選了 (${selectedOption})，標準答案為 (${q.ans})</span>`;
+
+  area.innerHTML = `
+    <div class="q-header">
+      <div class="q-meta">
+        <span class="q-num-badge">第 ${q.id} 題</span>
+        <span class="q-ch-badge">${q.ch === "附錄" ? "附錄" : "第 " + q.ch + " 章"}</span>
+        <span style="font-size:0.8rem;color:var(--muted);">進度 ${queueIndex + 1} / ${queue.length}</span>
+        ${statusTags}
+      </div>
+      <button class="star-btn ${isStarred ? "starred" : ""}" onclick="toggleStar(${q.id})">
+        ${isStarred ? "★ 已標記重點" : "☆ 標記重點"}
+      </button>
+    </div>
+
+    <div class="q-stem">${escapeHtml(q.q)}</div>
+
+    <div class="options-list">
+      ${optionsHtml}
+    </div>
+
+    <div class="exp-box ${currentAnswered ? "show" : ""}">
+      <div class="exp-title">${expTitle}</div>
+      <div style="color:#334155;"><strong>解析：</strong>${escapeHtml(q.exp)}</div>
+    </div>
+
+    <div class="q-footer">
+      <button class="btn" onclick="goPrev()" ${queueIndex === 0 ? "disabled" : ""}>← 上一題</button>
+      <span class="kbd-hint">快捷鍵：<kbd>1</kbd>~<kbd>4</kbd> 作答 ｜ <kbd>Enter</kbd> / <kbd>→</kbd> 下一題 ｜ <kbd>S</kbd> 星號</span>
+      <button class="btn btn-primary" onclick="goNext()">${queueIndex < queue.length - 1 ? "下一題 →" : "完成本輪 ✓"}</button>
+    </div>
+  `;
+}
+
+function renderGrid() {
+  const grid = document.getElementById("qGrid");
+  const activeId = queue.length > 0 ? queue[queueIndex] : -1;
+  grid.innerHTML = QUESTIONS.map(q => {
+    const rec = memory.records[q.id];
+    const inWrong = memory.wrongIds.includes(q.id);
+    const isStarred = memory.starredIds.includes(q.id);
+    let cls = "grid-cell";
+    if (q.id === activeId) cls += " current";
+    if (inWrong) cls += " is-wrong";
+    else if (rec && rec.isCorrect) cls += " is-correct";
+    if (isStarred) cls += " is-starred";
+    return `<button class="${cls}" onclick="jumpToQuestion(${q.id})" title="第 ${q.id} 題 (${q.ch === '附錄' ? '附錄' : '第'+q.ch+'章'})">${q.id}</button>`;
+  }).join("");
+}
+
+function renderAll() {
+  renderStats();
+  renderQuiz();
+  renderGrid();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function openWrongModal() {
+  const modal = document.getElementById("wrongModal");
+  const body = document.getElementById("wrongModalBody");
+  document.getElementById("modalWrongCount").textContent = memory.wrongIds.length;
+
+  if (memory.wrongIds.length === 0) {
+    body.innerHTML = `<div class="empty-state"><h3>目前沒有錯題紀錄</h3><p>作答時若選錯選項，系統會自動將題目收錄到此處。</p></div>`;
+  } else {
+    body.innerHTML = memory.wrongIds.map(id => {
+      const q = getQuestionById(id);
+      const rec = memory.records[id];
+      return `
+        <div class="wrong-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>第 ${q.id} 題（${q.ch === '附錄' ? '附錄' : '第' + q.ch + '章'}）</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" style="padding:3px 8px;font-size:0.75rem;" onclick="closeWrongModal(); jumpToQuestion(${q.id});">前往此題</button>
+              <button class="btn btn-danger-outline" style="padding:3px 8px;font-size:0.75rem;" onclick="removeWrongId(${q.id})">移出</button>
+            </div>
+          </div>
+          <div style="white-space:pre-line;margin-bottom:6px;">${escapeHtml(q.q)}</div>
+          <div style="font-size:0.84rem;color:var(--success);font-weight:700;">
+            標準答案：(${q.ans}) ${escapeHtml(q.opts[q.ans - 1])}
+            ${rec ? ` <span style="color:var(--danger);font-weight:400;">（累計答錯 ${rec.wrongCount} 次）</span>` : ""}
+          </div>
+          <div style="font-size:0.82rem;color:#475569;margin-top:4px;">解析：${escapeHtml(q.exp)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  modal.classList.add("open");
+}
+
+function closeWrongModal() {
+  document.getElementById("wrongModal").classList.remove("open");
+}
+
+function removeWrongId(id) {
+  memory.wrongIds = memory.wrongIds.filter(x => x !== id);
+  saveMemory("已從錯題本移出");
+  openWrongModal();
+  renderAll();
+}
+
+function generateWrongPlainText() {
+  if (memory.wrongIds.length === 0) return "目前沒有錯題紀錄。";
+  return memory.wrongIds.map(id => {
+    const q = getQuestionById(id);
+    const opts = q.opts.map((o, i) => `(${i+1}) ${o}`).join("  ");
+    return `【第 ${q.id} 題】\n${q.q}\n選項：${opts}\n正確答案：(${q.ans}) ${q.opts[q.ans - 1]}\n解析：${q.exp}\n----------------------------------------`;
+  }).join("\n\n");
+}
+
+function copyWrongText() {
+  const txt = generateWrongPlainText();
+  navigator.clipboard.writeText(txt).then(() => showToast("📋 已複製全部錯題與詳解！"));
+}
+
+function downloadWrongTxt() {
+  const txt = generateWrongPlainText();
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "保險法規11407_錯題本.txt";
+  a.click();
+}
+
+function openBackupModal() {
+  const doneCount = Object.keys(memory.records).length;
+  document.getElementById("backupInfo").innerHTML =
+    `目前本機記憶狀態：已作答 <strong>${doneCount}</strong> 題、錯題本 <strong>${memory.wrongIds.length}</strong> 題、星號收藏 <strong>${memory.starredIds.length}</strong> 題。`;
+  document.getElementById("backupModal").classList.add("open");
+}
+
+function closeBackupModal() {
+  document.getElementById("backupModal").classList.remove("open");
+}
+
+function exportMemoryJson() {
+  const blob = new Blob([JSON.stringify(memory, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const dateStr = new Date().toISOString().slice(0, 10);
+  a.download = `保險法規刷題記憶_${dateStr}.json`;
+  a.click();
+  showToast("⬇️ 已下載記憶備份檔");
+}
+
+function importMemoryJson(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported || typeof imported.records !== "object") throw new Error("格式錯誤");
+      memory.records = imported.records || {};
+      memory.wrongIds = Array.isArray(imported.wrongIds) ? imported.wrongIds : [];
+      memory.starredIds = Array.isArray(imported.starredIds) ? imported.starredIds : [];
+      if (imported.settings) {
+        memory.settings = Object.assign(memory.settings, imported.settings);
+      }
+      saveMemory("✅ 記憶檔匯入成功！");
+      applySettingsToUI();
+      buildQueue(true);
+      renderAll();
+      openBackupModal();
+    } catch (err) {
+      alert("記憶檔格式不正確，請確認選擇的是本系統匯出的 .json 檔案。");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function resetAllMemory() {
+  if (!confirm("確定要清除全部作答紀錄、錯題本與星號標記嗎？此動作無法復原（建議先匯出記憶檔備份）。")) return;
+  memory = {
+    records: {},
+    wrongIds: [],
+    starredIds: [],
+    settings: { mode: "seq", chapter: "ALL", currentId: 1, autoRemoveWrong: true }
+  };
+  localStorage.removeItem(STORAGE_KEY);
+  applySettingsToUI();
+  buildQueue(false);
+  renderAll();
+  showToast("🗑️ 已重設全部記憶");
+}
+
+function applySettingsToUI() {
+  document.getElementById("chSelect").value = memory.settings.chapter || "ALL";
+  document.getElementById("autoRemoveWrong").checked = memory.settings.autoRemoveWrong !== false;
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === memory.settings.mode);
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (document.querySelector(".modal-backdrop.open")) return;
+  if (["1", "2", "3", "4"].includes(e.key)) {
+    selectOption(Number(e.key));
+  } else if (e.key === "Enter" || e.key === "ArrowRight") {
+    e.preventDefault();
+    goNext();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    goPrev();
+  } else if (e.key.toLowerCase() === "s") {
+    if (queue.length > 0) toggleStar(queue[queueIndex]);
+  }
+});
+
+loadMemory();
+applySettingsToUI();
+buildQueue(true);
+renderAll();
+</script>
+</body>
+</html>
